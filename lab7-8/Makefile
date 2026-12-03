@@ -1,13 +1,13 @@
 CXX        ?= clang++
 CXXFLAGS   ?= -std=c++17 -O2 -Wall -Wextra
-CORPUS_DIR ?= ../lab1/lyrics_corpus/html
-INDEX_FILE ?= build/index.bin
+CORPUS_FILE ?= ../lab1/corpus/extracted/stackexchange/docs.jsonl
+INDEX_FILE  ?= build/index.bin
 
 SRC := $(wildcard src/*.cpp)
 OBJ := $(SRC:src/%.cpp=build/%.o)
 DEP := $(OBJ:.o=.d)
 
-BIN := build/boolean_search
+BIN := build/bool_search
 
 all: $(BIN)
 
@@ -21,26 +21,32 @@ build/%.o: src/%.cpp
 demo: $(BIN)
 	./$(BIN) demo
 
-# Индексация корпуса. Корпус по умолчанию ../lab1/lyrics_corpus/html,
-# можно переопределить: make index CORPUS_DIR=../lab1/musicbrainz_corpus/html
-# или через переменную окружения: CORPUS_DIR=... make index
+# Индексация корпуса. Корпус по умолчанию --- вопросы ru.stackoverflow.com
+# из первой работы (docs.jsonl), можно переопределить:
+# make index CORPUS_FILE=../lab1/corpus/extracted/wiki/docs.jsonl
 index: $(BIN)
-	./$(BIN) build $(CORPUS_DIR) $(INDEX_FILE)
+	./$(BIN) build $(CORPUS_FILE) $(INDEX_FILE)
 
 search: $(BIN)
-	@test -n "$(QUERY)" || { echo 'Usage: make search QUERY="your query here"'; exit 2; }
-	@test -f $(INDEX_FILE) || { echo "Index $(INDEX_FILE) not found. Run: make index [CORPUS_DIR=<path>]"; exit 1; }
-	./$(BIN) search $(INDEX_FILE) "$(QUERY)"
+	@test -n '$(QUERY)' || { echo 'Usage: make search QUERY="your query here"'; exit 2; }
+	@test -f $(INDEX_FILE) || { echo "Index $(INDEX_FILE) not found. Run: make index [CORPUS_FILE=<path>]"; exit 1; }
+	./$(BIN) search $(INDEX_FILE) '$(QUERY)'
 
 stats: $(BIN)
 	./$(BIN) stats
+
+# Веб-интерфейс поверх CLI (http://127.0.0.1:8080)
+UI_PORT ?= 8080
+ui:
+	@test -f $(INDEX_FILE) || { echo "Index $(INDEX_FILE) not found. Run: make index"; exit 1; }
+	python3 ui/server.py $(CORPUS_FILE) $(INDEX_FILE) $(UI_PORT)
 
 clean:
 	rm -rf build
 
 -include $(DEP)
 
-.PHONY: all demo index search stats clean
+.PHONY: all demo index search stats clean demo_search ui
 
 demo_search:
-	./$(BIN) search $(INDEX_FILE) "love"
+	./$(BIN) search $(INDEX_FILE) "postgres"

@@ -1,0 +1,73 @@
+\documentclass[pdf, unicode, 12pt, a4paper,oneside,fleqn]{article}
+
+\usepackage{styles/log-style}
+
+% Убираем красные рамки вокруг ссылок в содержании
+\hypersetup{hidelinks}
+
+% Нумерация внутри лабораторной работы: разделы 1, 2, ...; подразделы 1.1, 1.2, ...
+\renewcommand{\thesubsection}{\arabic{subsection}}
+\renewcommand{\thesubsubsection}{\thesubsection.\arabic{subsubsection}}
+
+% В содержании показываем заголовки лабораторных работ и их основные разделы
+\setcounter{tocdepth}{2}
+
+% График закона Ципфа лежит в отчете лабораторной работы 3-5
+\graphicspath{{../../lab3-5/report/}}
+
+% Сохраняем оригинальные команды секционирования
+\let\LabRealSection\section
+\let\LabRealSubsection\subsection
+\let\LabRealSubsubsection\subsubsection
+
+% Заголовок лабораторной работы: без номера, но попадает в содержание.
+% \refstepcounter делает гиперссылки уникальными (subsection.N.M для каждой лабы)
+\renewcommand{\CWHeader}[1]{%
+  \refstepcounter{section}%
+  \phantomsection
+  \LabRealSection*{#1}%
+  \addcontentsline{toc}{section}{#1}%
+}
+
+% Внутри текста лабораторной работы понижаем уровень заголовков:
+% \section -> \subsection, \subsection -> \subsubsection
+\newcommand{\LabContent}{%
+  \def\section{\LabRealSubsection}%
+  \def\subsection{\LabRealSubsubsection}%
+}
+
+\begin{document}
+
+\input{src/titlepage}
+
+\phantomsection
+\tableofcontents
+\pagebreak
+
+\LabContent
+
+%%% Лабораторная работа 1 %%%
+\input{../../lab1/report/src/problem}
+\input{../../lab1/report/src/src}
+\input{../../lab1/report/src/thinks}
+\input{../../lab1/report/src/literature}
+
+%%% Лабораторная работа 2 %%%
+\input{../../lab2/report/src/problem}
+\input{../../lab2/report/src/src}
+\input{../../lab2/report/src/thinks}
+\input{../../lab2/report/src/literature}
+
+%%% Лабораторные работы 3-5 %%%
+\input{../../lab3-5/report/src/problem}
+\input{../../lab3-5/report/src/src}
+\input{../../lab3-5/report/src/thinks}
+\input{../../lab3-5/report/src/literature}
+
+%%% Лабораторные работы 7-8 %%%
+\input{../../lab7-8/report/src/problem}
+\input{../../lab7-8/report/src/src}
+\input{../../lab7-8/report/src/thinks}
+\input{../../lab7-8/report/src/literature}
+
+\end{document}

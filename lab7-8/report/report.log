@@ -1,4 +1,4 @@
-This is pdfTeX, Version 3.141592653-2.6-1.40.29 (TeX Live 2026) (preloaded format=pdflatex 2026.10.3)  19 NOV 2026 12:48
+This is pdfTeX, Version 3.141592653-2.6-1.40.29 (TeX Live 2026) (preloaded format=pdflatex 2026.12.2)  2 DEC 2026 21:05
 entering extended mode
  restricted \write18 enabled.
  %&-line parsing enabled.
@@ -42,7 +42,7 @@ Package: inputenc 2024/02/08 v1.3d Input encoding file
 (/usr/local/texlive/2026basic/texmf-dist/tex/latex/base/fontenc.sty
 Package: fontenc 2025/07/18 v2.1d Standard LaTeX package
 
-(/usr/local/texlive/2026basic/texmf-dist/tex/latex/cyrillic/t2benc.def
+(/Users/yaarslanov/Library/texmf/tex/latex/cyrillic/t2benc.def
 File: t2benc.def 2023/11/07 v1.0k Cyrillic encoding definition file
 Now handling font encoding T2B ...
 ... processing UTF-8 mapping file for font encoding T2B
@@ -245,7 +245,7 @@ File: t2benc.dfu 2022/06/07 v1.3c UTF-8 support
 LaTeX Font Info:    Trying to load font information for T2B+cmr on input line 1
 16.
 
-(/usr/local/texlive/2026basic/texmf-dist/tex/latex/cyrillic/t2bcmr.fd
+(/Users/yaarslanov/Library/texmf/tex/latex/cyrillic/t2bcmr.fd
 File: t2bcmr.fd 2001/08/11 v1.0a Computer Modern Cyrillic font definitions
 ))
 (/usr/local/texlive/2026basic/texmf-dist/tex/generic/babel/babel.sty
@@ -267,7 +267,7 @@ on input line 2086.
 LaTeX Encoding Info:    Ignoring declaration for text command \SS (encoding ?) 
 on input line 2111.
 \U@D=\dimen149
-\l@unhyphenated=\language33
+\l@unhyphenated=\language23
 
 (/usr/local/texlive/2026basic/texmf-dist/tex/generic/babel/txtbabel.def)
 \bbl@readstream=\read2
@@ -285,16 +285,25 @@ Language: english 2017/06/06 v3.3r English support from the babel system
 Package babel Info: Hyphen rules for 'canadian' set to \l@english
 (babel)             (\language0). Reported on input line 102.
 Package babel Info: Hyphen rules for 'australian' set to \l@ukenglish
-(babel)             (\language10). Reported on input line 105.
+(babel)             (\language7). Reported on input line 105.
 Package babel Info: Hyphen rules for 'newzealand' set to \l@ukenglish
-(babel)             (\language10). Reported on input line 108.
+(babel)             (\language7). Reported on input line 108.
 )
 Package babel Info: Importing font and identification data for russian
 (babel)             from babel-ru.ini. Reported on input line 4330.
-
-(/usr/local/texlive/2026basic/texmf-dist/tex/generic/babel-russian/russianb.ldf
+(/Users/yaarslanov/Library/texmf/tex/generic/babel-russian/russianb.ldf
 File: russianb.ldf 2021/01/10 1.3m Russian support for the Babel system
 Language: russian 2020/09/09 1.3k Russian support for the Babel system
+
+
+Package babel Warning: No hyphenation patterns were preloaded for
+(babel)                the language 'Russian' into the format.
+(babel)                Please, configure your TeX system to add them and
+(babel)                rebuild the format. Now I will use the patterns
+(babel)                preloaded for \language=0 instead on input line 32.
+
+Package babel Info: Hyphen rules for 'russian' set to \l@english
+(babel)             (\language0). Reported on input line 33.
 Package babel Info: Making " an active character on input line 124.
 Package babel Info: Default for \cyrdash is provided on input line 163.
 )) (/usr/local/texlive/2026basic/texmf-dist/tex/latex/amsmath/amsmath.sty
@@ -568,7 +577,7 @@ Package: array 2025/09/25 v2.6n Tabular extension package (FMi)
 \minrowclearance=\skip62
 \rownum=\count314
 )
-(/usr/local/texlive/2026basic/texmf-dist/tex/latex/listings/listings.sty
+(/Users/yaarslanov/Library/texmf/tex/latex/listings/listings.sty
 \lst@mode=\count315
 \lst@gtempboxa=\box62
 \lst@token=\toks28
@@ -582,16 +591,16 @@ Package: array 2025/09/25 v2.6n Tabular extension package (FMi)
 \lst@lineno=\count320
 \lst@maxwidth=\dimen169
 
-(/usr/local/texlive/2026basic/texmf-dist/tex/latex/listings/lstpatch.sty
+(/Users/yaarslanov/Library/texmf/tex/latex/listings/lstpatch.sty
 File: lstpatch.sty 2025/11/14 1.11b (Carsten Heinz)
 )
-(/usr/local/texlive/2026basic/texmf-dist/tex/latex/listings/lstmisc.sty
+(/Users/yaarslanov/Library/texmf/tex/latex/listings/lstmisc.sty
 File: lstmisc.sty 2025/11/14 1.11b (Carsten Heinz)
 \c@lstnumber=\count321
 \lst@skipnumbers=\count322
 \lst@framebox=\box63
 )
-(/usr/local/texlive/2026basic/texmf-dist/tex/latex/listings/listings.cfg
+(/Users/yaarslanov/Library/texmf/tex/latex/listings/listings.cfg
 File: listings.cfg 2025/11/14 1.11b listings configuration
 ))
 Package: listings 2025/11/14 1.11b (Carsten Heinz)
@@ -605,7 +614,7 @@ Package: listings 2025/11/14 1.11b (Carsten Heinz)
 (/usr/local/texlive/2026basic/texmf-dist/tex/latex/base/alltt.sty
 Package: alltt 2024/07/07 v2.0g defines alltt environment
 )
-(/usr/local/texlive/2026basic/texmf-dist/tex/latex/csquotes/csquotes.sty
+(/Users/yaarslanov/Library/texmf/tex/latex/csquotes/csquotes.sty
 Package: csquotes 2026-05-19 v5.2p context-sensitive quotations (JAW)
 \csq@reset=\count323
 \csq@gtype=\count324
@@ -615,13 +624,13 @@ Package: csquotes 2026-05-19 v5.2p context-sensitive quotations (JAW)
 \csq@tshold=\count328
 \csq@ltx@everypar=\toks29
 
-(/usr/local/texlive/2026basic/texmf-dist/tex/latex/csquotes/csquotes.def
+(/Users/yaarslanov/Library/texmf/tex/latex/csquotes/csquotes.def
 File: csquotes.def 2026-05-19 v5.2p csquotes generic definitions (JAW)
 )
 Package csquotes Info: Trying to load configuration file 'csquotes.cfg'...
 Package csquotes Info: ... configuration file loaded successfully.
 
-(/usr/local/texlive/2026basic/texmf-dist/tex/latex/csquotes/csquotes.cfg
+(/Users/yaarslanov/Library/texmf/tex/latex/csquotes/csquotes.cfg
 File: csquotes.cfg 
 ))
 Package csquotes Info: Redefining quotation style 'russian'.
@@ -644,10 +653,10 @@ Package graphics Info: Driver file: pdftex.def on input line 106.
 )
 \Gin@req@height=\dimen170
 \Gin@req@width=\dimen171
-) (/usr/local/texlive/2026basic/texmf-dist/tex/latex/listings/lstlang1.sty
+) (/Users/yaarslanov/Library/texmf/tex/latex/listings/lstlang1.sty
 File: lstlang1.sty 2025/11/14 1.11b listings language file
 )
-(/usr/local/texlive/2026basic/texmf-dist/tex/latex/listings/lstmisc.sty
+(/Users/yaarslanov/Library/texmf/tex/latex/listings/lstmisc.sty
 File: lstmisc.sty 2025/11/14 1.11b (Carsten Heinz)
 ))
 (/usr/local/texlive/2026basic/texmf-dist/tex/latex/l3backend/l3backend-pdftex.d
@@ -731,67 +740,237 @@ LaTeX Font Info:    Trying to load font information for U+msb on input line 24.
 File: umsb.fd 2013/01/14 v3.01 AMS symbols B
 ) [1
 
-{/usr/local/texlive/2026basic/texmf-var/fonts/map/pdftex/updmap/pdftex.map}{/us
-r/local/texlive/2026basic/texmf-dist/fonts/enc/dvips/cm-super/cm-super-t2b.enc}
-])
-(./src/problem.tex
+{/Users/yaarslanov/Library/texlive/2026basic/texmf-var/fonts/map/pdftex/updmap/
+pdftex.map}{/Users/yaarslanov/Library/texmf/fonts/enc/dvips/cm-super/cm-super-t
+2b.enc}]) (./src/problem.tex
 LaTeX Font Info:    Trying to load font information for T2B+cmtt on input line 
 6.
 
-(/usr/local/texlive/2026basic/texmf-dist/tex/latex/cyrillic/t2bcmtt.fd
+(/Users/yaarslanov/Library/texmf/tex/latex/cyrillic/t2bcmtt.fd
 File: t2bcmtt.fd 2001/08/11 v1.0a Computer Modern Cyrillic font definitions
-))
-(./src/src.tex
+)
+Overfull \hbox (11.22194pt too wide) in paragraph at lines 15--16
+[]\T2B/cmr/m/n/12 корректная работа с кириллическими символами в токенизаторе (
+проверка байтов
+ []
+
+) (./src/src.tex
+Overfull \hbox (2.35799pt too wide) in paragraph at lines 8--13
+\T2B/cmtt/m/n/12 text\T2B/cmr/m/n/12 ) функцией \T2B/cmtt/m/n/12 json_field\T2B
+/cmr/m/n/12 ; HTML-парсер (теги, скрипты, стили, комментарии,
+ []
+
+
+Overfull \hbox (5.5093pt too wide) in paragraph at lines 16--21
+[]\T2B/cmtt/m/n/12 bool_index \T2B/cmr/m/n/12 --- ядро поиска: структура \T2B/c
+mtt/m/n/12 BooleanIndex \T2B/cmr/m/n/12 (массив записей \T2B/cmtt/m/n/12 TermEn
+try\T2B/cmr/m/n/12 );
+ []
+
+
+Overfull \hbox (0.94313pt too wide) in paragraph at lines 16--21
+\T2B/cmr/m/n/12 в каждой записи --- термин, список идентификаторов документов и
+ позиционные
+ []
+
+
 pdfTeX warning (ext4): destination with the same identifier (name{page.1}) has 
 been already used, duplicate ignored
 <to be read again> 
                    \relax 
-l.10 \end{itemize}
-                   [1{/usr/local/texlive/2026basic/texmf-dist/fonts/enc/dvips/c
-m-super/cm-super-ts1.enc}]
-(/usr/local/texlive/2026basic/texmf-dist/tex/latex/listings/lstlang1.sty
+l.21     \item \texttt
+                      {strutil} --- РјРµР»РєРёРµ СЃС‚СЂРѕРєРѕРІС‹Рµ РїРѕРјРѕ...
+[1{/Users/yaarslanov/Library/texmf/fonts/enc/dvips/cm-super/cm-super-ts1.enc}]
+Overfull \hbox (23.9265pt too wide) in paragraph at lines 21--23
+[]\T2B/cmtt/m/n/12 strutil \T2B/cmr/m/n/12 --- мелкие строковые помощники: копи
+рование строк, разбиение, приведение
+ []
+
+
+Overfull \hbox (17.3621pt too wide) in paragraph at lines 29--32
+\T2B/cmr/m/n/12 запрос (операторы \T2B/cmtt/m/n/12 AND\T2B/cmr/m/n/12 /\T2B/cmt
+t/m/n/12 OR\T2B/cmr/m/n/12 /\T2B/cmtt/m/n/12 NOT\T2B/cmr/m/n/12 , фразы в кавыч
+ках, неявный AND между соседними
+ []
+
+
+Overfull \hbox (39.45331pt too wide) in paragraph at lines 38--42
+\T2B/cmtt/m/n/12 ../lab1/corpus/extracted/stackexchange/docs.jsonl\T2B/cmr/m/n/
+12 ; путь переопределяется переменной
+ []
+
+
+Overfull \hbox (6.38559pt too wide) in paragraph at lines 38--42
+\T2B/cmtt/m/n/12 CORPUS_FILE\T2B/cmr/m/n/12 ), \T2B/cmtt/m/n/12 make search \T2
+B/cmr/m/n/12 выполняет запрос, например: \T2B/cmtt/m/n/12 make search QUERY="py
+thon
+ []
+
+
+Overfull \hbox (6.33495pt too wide) in paragraph at lines 43--51
+\T2B/cmr/m/n/12 запроса. Сервер не дублирует логику поиска: он вызывает тот же 
+\T2B/cmtt/m/n/12 bool_search search\T2B/cmr/m/n/12 ,
+ []
+
+
+Overfull \hbox (26.15855pt too wide) in paragraph at lines 43--51
+\T2B/cmr/m/n/12 тексты подтягивает из \T2B/cmtt/m/n/12 docs.jsonl \T2B/cmr/m/n/
+12 (идентификаторы соответствуют позициям документов
+ []
+
+(/Users/yaarslanov/Library/texmf/tex/latex/listings/lstlang1.sty
 File: lstlang1.sty 2025/11/14 1.11b listings language file
 )
 LaTeX Font Info:    Font shape `T2B/cmtt/bx/n' in size <10> not available
-(Font)              Font shape `T2B/cmtt/m/n' tried instead on input line 27.
-
-Overfull \hbox (31.3802pt too wide) in paragraph at lines 53--54
-[]\T2B/cmr/bx/n/12 NOT \T2B/cmr/m/n/12 --- до-пол-не-ние от-но-си-тель-но пол-н
-о-го на-бо-ра до-ку-мен-тов кор-пу-са (\T2B/cmtt/m/n/12 boolean_not\T2B/cmr/m/n
-/12 ); 
+(Font)              Font shape `T2B/cmtt/m/n' tried instead on input line 54.
+ [2]
+Overfull \hbox (6.25845pt too wide) in paragraph at lines 85--91
+[]\T2B/cmr/bx/n/12 Фразовый поиск \T2B/cmr/m/n/12 --- двухфазный (\T2B/cmtt/m/n
+/12 phrase_search\T2B/cmr/m/n/12 ): сначала пересечение списков
  []
 
-[2] [3]) (./src/thinks.tex) [4] (./src/literature.tex) [5] (./report.aux)
+
+Overfull \hbox (3.05727pt too wide) in paragraph at lines 94--99
+\T2B/cmr/m/n/12 Запрос из командной строки разбирает настоящий парсер --- лексе
+р плюс рекурсивный
+ []
+
+
+Overfull \hbox (2.59491pt too wide) in paragraph at lines 94--99
+\T2B/cmr/m/n/12 спуск. Лексер выделяет три вида лексем: терм, фразовый литерал 
+в кавычках (\T2B/cmtt/m/n/12 "..."\T2B/cmr/m/n/12 ),
+ []
+
+
+Overfull \hbox (21.43695pt too wide) in paragraph at lines 105--114
+\T2B/cmtt/m/n/12 complement_ids\T2B/cmr/m/n/12 , AND/OR --- пересечение/объедин
+ение с освобождением промежуточных
+ []
+
+
+Overfull \hbox (20.93823pt too wide) in paragraph at lines 105--114
+\T2B/cmr/m/n/12 Примеры: \T2B/cmtt/m/n/12 python AND NOT django\T2B/cmr/m/n/12 
+, \T2B/cmtt/m/n/12 письмо OR вложение\T2B/cmr/m/n/12 , \T2B/cmtt/m/n/12 "базу д
+анных" \T2B/cmr/m/n/12 (фраза), \T2B/cmtt/m/n/12 python
+ []
+
+[3]
+Overfull \hbox (11.99258pt too wide) in paragraph at lines 116--122
+\T2B/cmr/m/n/12 Сериализация в бинарный файл --- функции \T2B/cmtt/m/n/12 index
+_save \T2B/cmr/m/n/12 и \T2B/cmtt/m/n/12 index_load\T2B/cmr/m/n/12 . Формат про
+стой:
+ []
+
+[4]
+Overfull \hbox (9.26962pt too wide) in paragraph at lines 179--184
+\T2B/cmr/m/n/12 кириллицы (0xD0/0xD1) в \T2B/cmtt/m/n/12 filter_chars \T2B/cmr/
+m/n/12 --- иначе в токены просачиваются вторые
+ []
+
+
+Overfull \hbox (1.86327pt too wide) in paragraph at lines 184--188
+[]\T2B/cmr/m/n/12 приведение к нижнему регистру --- тоже побайтовое: \T2B/cmtt/
+m/n/12 D0 90--AF \T2B/cmr/m/n/12 (А--Я) сдвигаются
+ []
+
+
+Overfull \hbox (15.30074pt too wide) in paragraph at lines 191--196
+\T2B/cmr/m/n/12 пересечение списков документов говорит только о совместном прис
+утствии термов,
+ []
+
+
+Overfull \hbox (7.28464pt too wide) in paragraph at lines 191--196
+\T2B/cmr/m/n/12 поэтому проверка соседних позиций по \T2B/cmtt/m/n/12 PosList \
+T2B/cmr/m/n/12 обязательна (перевјрнутая фраза
+ []
+
+[5]) (./src/thinks.tex
+Overfull \hbox (26.8098pt too wide) in paragraph at lines 2--5
+\T2B/cmr/m/n/12 Лабораторная работа ќ7--8 по курсу ѕ  Информационный поискї дал
+а мне опыт построения
+ []
+
+
+Overfull \hbox (8.66705pt too wide) in paragraph at lines 2--5
+\T2B/cmr/m/n/12 системы булева поиска по корпусу первой работы --- от чтения \T
+2B/cmtt/m/n/12 docs.jsonl \T2B/cmr/m/n/12 до бинарного
+ []
+
+
+Overfull \hbox (3.06416pt too wide) in paragraph at lines 7--10
+[]\T2B/cmr/m/n/12 позиционный обратный индекс: помимо идентификаторов документо
+в для терма
+ []
+
+
+Overfull \hbox (1.26944pt too wide) in paragraph at lines 7--10
+\T2B/cmr/m/n/12 хранятся позиции вхождений --- именно они делают возможным фраз
+овый поиск
+ []
+
+
+Overfull \hbox (1.43265pt too wide) in paragraph at lines 10--15
+[]\T2B/cmr/m/n/12 фразовый поиск нельзя сводить к пересечению списков документо
+в: пересечение
+ []
+
+
+Overfull \hbox (5.33167pt too wide) in paragraph at lines 10--15
+\T2B/cmr/m/n/12 только по позициям (контрпример из практики: \T2B/cmtt/m/n/12 "
+базу данных" \T2B/cmr/m/n/12 --- 88 документов,
+ []
+
+
+Overfull \hbox (0.6168pt too wide) in paragraph at lines 27--33
+[]\T2B/cmr/m/n/12 наивная структура данных не масштабируется: линейный поиск те
+рма в массиве
+ []
+
+
+Overfull \hbox (4.53252pt too wide) in paragraph at lines 27--33
+\T2B/cmr/m/n/12 правильный выбор структуры (хеш-таблица) виден только на реальн
+ых объјмах; 
+ []
+
+[6]
+Overfull \hbox (25.57947pt too wide) in paragraph at lines 41--43
+[]\T2B/cmr/m/n/12 хеш-таблица терминов вместо линейного массива --- тогда индек
+сируется и подкорпус
+ []
+
+) [7] (./src/literature.tex) [8] (./report.aux)
  ***********
 LaTeX2e <2025-11-01>
 L3 programming layer <2026-01-19>
  ***********
 Package rerunfilecheck Info: File `report.out' has not changed.
-(rerunfilecheck)             Checksum: C66A73466CAC7876CDED4AC36A6C19D7;1628.
+(rerunfilecheck)             Checksum: 6BA22C25458649AAF767A3F68A4CA0AD;1893.
  ) 
 Here is how much of TeX's memory you used:
- 15276 strings out of 468477
- 232128 string characters out of 5445368
- 957060 words of memory out of 5000000
- 43722 multiletter control sequences out of 15000+600000
- 639699 words of font info for 70 fonts, out of 8000000 for 9000
- 735 hyphenation exceptions out of 8191
- 90i,7n,97p,581b,1289s stack positions out of 10000i,1000n,20000p,200000b,200000s
-</usr/local/texlive/2026basic/texmf-dist/fonts/type1/public/amsfonts/cm/cmsy1
-0.pfb></usr/local/texlive/2026basic/texmf-dist/fonts/type1/public/cm-super/sfbx
-1200.pfb></usr/local/texlive/2026basic/texmf-dist/fonts/type1/public/cm-super/s
-fbx1440.pfb></usr/local/texlive/2026basic/texmf-dist/fonts/type1/public/cm-supe
-r/sfbx1728.pfb></usr/local/texlive/2026basic/texmf-dist/fonts/type1/public/cm-s
-uper/sfit1000.pfb></usr/local/texlive/2026basic/texmf-dist/fonts/type1/public/c
-m-super/sfrm1000.pfb></usr/local/texlive/2026basic/texmf-dist/fonts/type1/publi
-c/cm-super/sfrm1200.pfb></usr/local/texlive/2026basic/texmf-dist/fonts/type1/pu
-blic/cm-super/sfti1200.pfb></usr/local/texlive/2026basic/texmf-dist/fonts/type1
-/public/cm-super/sftt1000.pfb></usr/local/texlive/2026basic/texmf-dist/fonts/ty
-pe1/public/cm-super/sftt1200.pfb>
-Output written on report.pdf (6 pages, 233597 bytes).
+ 15312 strings out of 469006
+ 232271 string characters out of 5454813
+ 963115 words of memory out of 5000000
+ 43735 multiletter control sequences out of 15000+600000
+ 641193 words of font info for 72 fonts, out of 8000000 for 9000
+ 319 hyphenation exceptions out of 8191
+ 90i,7n,97p,434b,2191s stack positions out of 10000i,1000n,20000p,200000b,200000s
+</usr/local/texlive/2026basic/texmf-dist/fonts/type1/public/amsfonts/cm/cmmi1
+2.pfb></usr/local/texlive/2026basic/texmf-dist/fonts/type1/public/amsfonts/cm/c
+mr12.pfb></usr/local/texlive/2026basic/texmf-dist/fonts/type1/public/amsfonts/c
+m/cmsy10.pfb></Users/yaarslanov/Library/texmf/fonts/type1/public/cm-super/sfbx1
+200.pfb></Users/yaarslanov/Library/texmf/fonts/type1/public/cm-super/sfbx1440.p
+fb></Users/yaarslanov/Library/texmf/fonts/type1/public/cm-super/sfbx1728.pfb></
+Users/yaarslanov/Library/texmf/fonts/type1/public/cm-super/sfit1000.pfb></Users
+/yaarslanov/Library/texmf/fonts/type1/public/cm-super/sfrm1000.pfb></Users/yaar
+slanov/Library/texmf/fonts/type1/public/cm-super/sfrm1200.pfb></Users/yaarslano
+v/Library/texmf/fonts/type1/public/cm-super/sfti1200.pfb></Users/yaarslanov/Lib
+rary/texmf/fonts/type1/public/cm-super/sftt1000.pfb></Users/yaarslanov/Library/
+texmf/fonts/type1/public/cm-super/sftt1200.pfb>
+Output written on report.pdf (9 pages, 271503 bytes).
 PDF statistics:
- 158 PDF objects out of 1000 (max. 8388607)
- 127 compressed objects within 2 object streams
- 41 named destinations out of 1000 (max. 500000)
- 65 words of extra memory for PDF output out of 10000 (max. 10000000)
+ 193 PDF objects out of 1000 (max. 8388607)
+ 155 compressed objects within 2 object streams
+ 50 named destinations out of 1000 (max. 500000)
+ 73 words of extra memory for PDF output out of 10000 (max. 10000000)
 

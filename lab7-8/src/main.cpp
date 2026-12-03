@@ -1,379 +1,535 @@
-#include "../include/boolean_index.h"
-#include "../include/document_parser.h"
-#include "../include/tokenizer.h"
-#include "../include/utils.h"
+#include "../include/bool_index.h"
+#include "../include/html_docs.h"
+#include "../include/word_splitter.h"
+#include "../include/strutil.h"
 #include <cstdio>
 #include <cstdlib>
+#include <cstring>
+#include <strings.h>
 
-void print_help() {
-    printf("HTML Boolean Search System\n");
+void show_usage() {
+    printf("Corpus Boolean Search System\n");
     printf("Usage:\n");
-    printf("  build <html_documents_dir> <index_file>  - Build index from HTML documents\n");
-    printf("  search <index_file> <query>              - Search in index\n");
-    printf("  demo                                     - Run demo with test HTML documents\n");
-    printf("  stats                                    - Show document statistics\n");
+    printf("  build <corpus.jsonl | html_dir> <idx_path> - Build index from corpus\n");
+    printf("  search <idx_path> <query>                 - Search in index\n");
+    printf("  demo                                      - Run demo with test documents\n");
+    printf("  stats                                     - Show document statistics\n");
 }
 
-void build_index(const char* docs_dir, const char* index_file) {
-    printf("Building index from HTML directory: %s\n", docs_dir);
-    
-    
-    DocumentCollection docs = load_documents_from_dir(docs_dir);
-    printf("Loaded %d HTML documents\n", docs.count);
-    
+void cmd_build(const char* src_path, const char* idx_path) {
+    printf("Building index from corpus: %s\n", src_path);
+
+    // корпус первой работы --- файлы docs.jsonl; каталог с HTML тоже принимается
+    DocumentCollection docs;
+    if (is_jsonl_name(src_path)) {
+        docs = load_jsonl_docs(src_path);
+    } else {
+        docs = load_dir_docs(src_path);
+    }
+    printf("Loaded %d documents\n", docs.count);
+
     if (docs.count == 0) {
-        printf("No HTML documents found in directory.\n");
-        free_document_collection(&docs);
+        printf("No documents found.\n");
+        docs_free(&docs);
         return;
     }
-    
-    
+
     printf("\nDocument Statistics:\n");
     for (int i = 0; i < docs.count && i < 5; i++) {
-        printf("  Doc %d: '%s' (%d words)\n", 
-               docs.documents[i].id, 
+        printf("  Doc %d: '%s' (%d words)\n",
+               docs.documents[i].id,
                docs.documents[i].title,
                docs.documents[i].word_count);
     }
-    
+
     BooleanIndex* index = (BooleanIndex*)calloc(1, sizeof(BooleanIndex));
-    init_index(index, 100);
-    
-    
+    index_init(index, 100);
+    index->total_docs = docs.count;
+
     printf("\nIndexing documents...\n");
     for (int i = 0; i < docs.count; i++) {
         Document* doc = &docs.documents[i];
-        
-        
-        TokenArray tokens = tokenize_text(doc->content);
-        
-        
+
+        WordList tokens = split_words(doc->content);
+
         for (int j = 0; j < tokens.count; j++) {
-            add_to_index(index, tokens.tokens[j], doc->id, j);
+            index_add(index, tokens.tokens[j], doc->id, j);
         }
-        
-        
-        free_tokens(&tokens);
-        
-        
-        if ((i + 1) % 5 == 0 || i == docs.count - 1) {
+
+        free_word_list(&tokens);
+
+        if ((i + 1) % 1000 == 0 || i == docs.count - 1) {
             printf("  Indexed %d/%d documents...\n", i + 1, docs.count);
         }
     }
-    
+
     printf("Index built. Total unique terms: %d\n", index->count);
-    
-    
-    save_index(index, index_file);
-    printf("Index saved to: %s\n", index_file);
-    
-    
-    free_index(index);
-    free_document_collection(&docs);
+
+    index_save(index, idx_path);
+    printf("Index saved to: %s\n", idx_path);
+
+    index_free(index);
+    docs_free(&docs);
 }
 
-void search_index(const char* index_file, const char* query) {
-    printf("Searching for: '%s'\n", query);
-    
-    
-    BooleanIndex* index = load_index(index_file);
-    if (!index) {
-        printf("Cannot load index from: %s\n", index_file);
-        return;
-    }
-    
-    printf("Index loaded. Total terms: %d\n", index->count);
-    
-    
-    TokenArray query_tokens = tokenize_text(query);
-    
-    if (query_tokens.count == 0) {
-        printf("No valid search terms in query.\n");
-        free_index(index);
-        return;
-    }
-    
-    
-    IndexEntry* entry = find_term(index, query_tokens.tokens[0]);
-    if (entry) {
-        printf("\nFound term: '%s'\n", entry->term);
-        printf("Documents containing this term: %d\n", entry->doc_count);
-        
-        printf("Document IDs: ");
-        for (int i = 0; i < entry->doc_count && i < 10; i++) {
-            printf("%d ", entry->doc_ids[i]);
+// ---------- разбор булева запроса ----------
+//
+// Грамматика (приоритет операторов: NOT > AND > OR):
+//   or_expr  := and_expr ( OR and_expr )*
+//   and_expr := not_expr ( [AND] not_expr )*    -- без оператора = AND
+//   not_expr := NOT not_expr | primary
+//   primary  := TERM | "PHRASE"
+//
+// Операторы распознаются в любом регистре (and/AND).
+
+enum { TK_TERM, TK_PHRASE, TK_AND, TK_OR, TK_NOT };
+
+typedef struct {
+    int type;
+    char* text;
+} QueryToken;
+
+typedef struct {
+    QueryToken* tokens;
+    int count;
+    int pos;
+    BooleanIndex* index;
+} ParseCtx;
+
+static void free_query_tokens(QueryToken* tokens, int count) {
+    if (!tokens) return;
+    for (int i = 0; i < count; i++) free(tokens[i].text);
+    free(tokens);
+}
+
+static QueryToken* lex_query(const char* query, int* out_count) {
+    *out_count = 0;
+    if (!query) return nullptr;
+
+    int capacity = 16;
+    QueryToken* tokens = (QueryToken*)malloc(capacity * sizeof(QueryToken));
+    if (!tokens) return nullptr;
+    int count = 0;
+
+    const char* p = query;
+    while (*p) {
+        while (*p == ' ' || *p == '\t') p++;
+        if (!*p) break;
+
+        if (count >= capacity) {
+            capacity *= 2;
+            QueryToken* grown = (QueryToken*)realloc(tokens, capacity * sizeof(QueryToken));
+            if (!grown) { free_query_tokens(tokens, count); return nullptr; }
+            tokens = grown;
         }
-        if (entry->doc_count > 10) printf("...");
-        printf("\n");
-    } else {
-        printf("Term not found: '%s'\n", query_tokens.tokens[0]);
-    }
-    
-    if (query_tokens.count > 1) {
-        printf("\nBoolean AND search for all terms:\n");
-        
-        int result_count = 0;
-        int* results = nullptr;
-        
-        for (int i = 0; i < query_tokens.count; i++) {
-            const char* tok = query_tokens.tokens[i];
-            
-            // пропускаем булевы операторы, оставшиеся в запросе
-            if (strcmp(tok, "and") == 0 || strcmp(tok, "or") == 0 || strcmp(tok, "not") == 0) {
-                continue;
-            }
-            
-            IndexEntry* entry = find_term(index, tok);
-            if (!entry || entry->doc_count == 0) {
-                free(results);
-                results = nullptr;
-                result_count = 0;
-                break;
-            }
-            
-            if (!results) {
-                results = (int*)malloc(entry->doc_count * sizeof(int));
-                memcpy(results, entry->doc_ids, entry->doc_count * sizeof(int));
-                result_count = entry->doc_count;
-            } else {
-                int new_count = 0;
-                int* new_results = intersect_sorted_arrays(results, result_count,
-                                                            entry->doc_ids, entry->doc_count,
-                                                            &new_count);
-                free(results);
-                results = new_results;
-                result_count = new_count;
-                if (!results) break;
-            }
-        }
-        
-        if (results && result_count > 0) {
-            printf("Found %d documents with all terms\n", result_count);
-            printf("Document IDs: ");
-            for (int i = 0; i < result_count && i < 10; i++) {
-                printf("%d ", results[i]);
-            }
-            if (result_count > 10) printf("...");
-            printf("\n");
-            free(results);
+
+        if (*p == '"') {
+            // фразовый литерал до закрывающей кавычки
+            p++;
+            const char* begin = p;
+            while (*p && *p != '"') p++;
+            int len = (int)(p - begin);
+            if (*p == '"') p++;
+
+            if (len == 0) continue;
+
+            tokens[count].type = TK_PHRASE;
+            tokens[count].text = (char*)malloc(len + 1);
+            if (!tokens[count].text) break;
+            strncpy(tokens[count].text, begin, len);
+            tokens[count].text[len] = '\0';
+            count++;
         } else {
-            printf("No documents found with all terms\n");
+            const char* begin = p;
+            while (*p && *p != ' ' && *p != '\t' && *p != '"') p++;
+            int len = (int)(p - begin);
+
+            tokens[count].text = (char*)malloc(len + 1);
+            if (!tokens[count].text) break;
+            strncpy(tokens[count].text, begin, len);
+            tokens[count].text[len] = '\0';
+
+            if (strcasecmp(tokens[count].text, "and") == 0) {
+                tokens[count].type = TK_AND;
+            } else if (strcasecmp(tokens[count].text, "or") == 0) {
+                tokens[count].type = TK_OR;
+            } else if (strcasecmp(tokens[count].text, "not") == 0) {
+                tokens[count].type = TK_NOT;
+            } else {
+                tokens[count].type = TK_TERM;
+            }
+            count++;
         }
     }
-    
-    free_tokens(&query_tokens);
-    free_index(index);
+
+    *out_count = count;
+    if (count == 0) {
+        free(tokens);
+        return nullptr;
+    }
+    return tokens;
 }
 
-void show_stats() {
-    printf("HTML Document Parser Statistics\n");
-    printf("===============================\n\n");
-    
-    
-    const char* test_html = 
+// OR: пустой операнд не влияет на результат
+static int* or_results(int* left, int left_n, int* right, int right_n, int* out_count) {
+    if (!left || left_n == 0) {
+        free(left);
+        *out_count = right_n;
+        return right;
+    }
+    if (!right || right_n == 0) {
+        free(right);
+        *out_count = left_n;
+        return left;
+    }
+    int* merged = union_ids(left, left_n, right, right_n, out_count);
+    free(left);
+    free(right);
+    return merged;
+}
+
+static int* eval_primary(ParseCtx* ctx, int* out_count);
+static int* eval_not(ParseCtx* ctx, int* out_count);
+static int* eval_and(ParseCtx* ctx, int* out_count);
+static int* eval_or(ParseCtx* ctx, int* out_count);
+
+static int* eval_primary(ParseCtx* ctx, int* out_count) {
+    *out_count = 0;
+
+    if (ctx->pos >= ctx->count) return nullptr;
+    QueryToken* token = &ctx->tokens[ctx->pos];
+
+    if (token->type == TK_PHRASE) {
+        ctx->pos++;
+        return phrase_search(ctx->index, token->text, out_count);
+    }
+
+    if (token->type != TK_TERM) return nullptr;  // не операнд --- не потребляем
+
+    ctx->pos++;
+
+    // нормализация терма тем же токенизатором, что и при индексации
+    WordList words = split_words(token->text);
+    int* result = nullptr;
+
+    if (words.count > 0) {
+        TermEntry* term_entry = index_find(ctx->index, words.tokens[0]);
+        if (term_entry && term_entry->doc_count > 0) {
+            result = (int*)malloc(term_entry->doc_count * sizeof(int));
+            if (result) {
+                memcpy(result, term_entry->doc_ids, term_entry->doc_count * sizeof(int));
+                *out_count = term_entry->doc_count;
+            }
+        }
+    }
+
+    free_word_list(&words);
+    return result;
+}
+
+static int* eval_not(ParseCtx* ctx, int* out_count) {
+    *out_count = 0;
+
+    if (ctx->pos < ctx->count && ctx->tokens[ctx->pos].type == TK_NOT) {
+        ctx->pos++;
+        int operand_n = 0;
+        int* operand = eval_not(ctx, &operand_n);
+        int* result = complement_ids(operand, operand_n, ctx->index->total_docs, out_count);
+        free(operand);
+        return result;
+    }
+
+    return eval_primary(ctx, out_count);
+}
+
+static int* eval_and(ParseCtx* ctx, int* out_count) {
+    int left_n = 0;
+    int* left = eval_not(ctx, &left_n);
+
+    while (ctx->pos < ctx->count && left) {
+        int type = ctx->tokens[ctx->pos].type;
+        if (type == TK_OR) break;
+        if (type == TK_AND) ctx->pos++;
+
+        int before = ctx->pos;
+        int right_n = 0;
+        int* right = eval_not(ctx, &right_n);
+
+        if (ctx->pos == before) break;  // операнда нет --- выходим
+
+        int merged_n = 0;
+        int* merged = (right && right_n > 0)
+                          ? intersect_ids(left, left_n, right, right_n, &merged_n)
+                          : nullptr;
+        free(left);
+        free(right);
+        left = merged;
+        left_n = merged_n;
+    }
+
+    *out_count = left_n;
+    return left;
+}
+
+static int* eval_or(ParseCtx* ctx, int* out_count) {
+    int left_n = 0;
+    int* left = eval_and(ctx, &left_n);
+
+    while (ctx->pos < ctx->count && ctx->tokens[ctx->pos].type == TK_OR) {
+        ctx->pos++;
+        int right_n = 0;
+        int* right = eval_and(ctx, &right_n);
+        int merged_n = 0;
+        int* merged = or_results(left, left_n, right, right_n, &merged_n);
+        left = merged;
+        left_n = merged_n;
+    }
+
+    *out_count = left_n;
+    return left;
+}
+
+void cmd_search(const char* idx_path, const char* query) {
+    printf("Searching for: '%s'\n", query);
+
+    BooleanIndex* index = index_load(idx_path);
+    if (!index) {
+        printf("Cannot load index from: %s\n", idx_path);
+        return;
+    }
+
+    printf("Index loaded. Total terms: %d, documents: %d\n",
+           index->count, index->total_docs);
+
+    int token_count = 0;
+    QueryToken* tokens = lex_query(query, &token_count);
+
+    if (!tokens) {
+        printf("No valid search terms in query.\n");
+        index_free(index);
+        return;
+    }
+
+    ParseCtx ctx = {tokens, token_count, 0, index};
+    int result_n = 0;
+    int* result = eval_or(&ctx, &result_n);
+
+    if (result && result_n > 0) {
+        printf("Found %d documents\n", result_n);
+        printf("Document IDs: ");
+        for (int i = 0; i < result_n && i < 10; i++) {
+            printf("%d ", result[i]);
+        }
+        if (result_n > 10) printf("...");
+        printf("\n");
+        free(result);
+    } else {
+        printf("No documents found\n");
+    }
+
+    free_query_tokens(tokens, token_count);
+    index_free(index);
+}
+void cmd_stats() {
+    printf("Corpus Document Statistics\n");
+    printf("==========================\n\n");
+
+    // как загрузчик разбирает строку docs.jsonl корпуса первой работы
+    const char* jsonl_line =
+        "{\"id\": 1, \"external_id\": \"1\", \"source\": \"stackoverflow\", "
+        "\"title\": \"Как из скрипта на Питоне послать письмо с вложением?\", "
+        "\"text\": \"Как из скрипта на Питоне послать письмо с вложением?. "
+        "Нужен простейший пример посылки письма с вложением через внешний "
+        "SMTP сервер, например, smtp.yandex.ru.\", "
+        "\"meta\": {\"url\": \"https://ru.stackoverflow.com/questions/1\"}}";
+
+    printf("Corpus line (docs.jsonl):\n");
+    printf("-------------------------\n%s\n\n", jsonl_line);
+
+    char* title = json_field(jsonl_line, "title");
+    char* text = json_field(jsonl_line, "text");
+
+    printf("Extracted Title:\n");
+    printf("----------------\n%s\n\n", title);
+    free(title);
+
+    printf("Extracted Text (field \"text\"):\n");
+    printf("-------------------------------\n%s\n\n", text);
+    printf("Word Count: %d\n\n", count_words_in(text));
+    free(text);
+
+    // HTML-парсер остаётся страховкой для каталогов с HTML-файлами
+    const char* test_html =
         "<!DOCTYPE html>\n"
         "<html>\n"
         "<head>\n"
-        "    <title>Test Music Document &amp; Stats</title>\n"
+        "    <title>Test Document &amp; Stats</title>\n"
         "    <style>body { color: #333; }</style>\n"
         "    <script>console.log('test');</script>\n"
         "</head>\n"
         "<body>\n"
-        "    <h1>Music Analysis</h1>\n"
-        "    <p>This is a <strong>test</strong> HTML document for &quot;music&quot; search.</p>\n"
-        "    <p>Keywords: rock, pop, jazz, blues</p>\n"
+        "    <h1>Search Analysis</h1>\n"
+        "    <p>This is a <strong>test</strong> HTML document for &quot;search&quot;.</p>\n"
         "    <!-- This is a comment -->\n"
         "</body>\n"
         "</html>";
-    
-    printf("Test HTML:\n");
-    printf("----------\n%s\n\n", test_html);
-    
-    printf("Extracted Title:\n");
-    printf("----------------\n");
-    char* title = extract_title_from_html(test_html);
-    printf("%s\n\n", title);
-    free(title);
-    
-    printf("Extracted Text (without HTML tags):\n");
-    printf("-----------------------------------\n");
-    char* text = extract_text_from_html(test_html);
-    printf("%s\n\n", text);
-    
-    printf("Word Count: %d\n", count_words(text));
-    
-    free(text);
+
+    printf("HTML fallback:\n");
+    printf("--------------\n");
+    char* html_title_str = html_title(test_html);
+    printf("Title: %s\n", html_title_str);
+    free(html_title_str);
+
+    char* html_text_str = html_text(test_html);
+    printf("Text: %s\n", html_text_str);
+    printf("Word Count: %d\n", count_words_in(html_text_str));
+    free(html_text_str);
 }
 
-void run_demo() {
-    printf("=== HTML Boolean Search Demo ===\n\n");
-    
-    
+void cmd_demo() {
+    printf("=== Corpus Boolean Search Demo ===\n\n");
+
+    // три документа в формате корпуса первой работы (docs.jsonl):
+    // два вопроса ru.stackoverflow.com и статья Википедии
+    const char* jsonl1 =
+        "{\"id\": 1, \"source\": \"stackoverflow\", "
+        "\"title\": \"Как из скрипта на Питоне послать письмо с вложением?\", "
+        "\"text\": \"Как из скрипта на Питоне послать письмо с вложением?. "
+        "Нужен простейший пример посылки письма с вложением через внешний "
+        "SMTP сервер, например, smtp.yandex.ru.\"}";
+
+    const char* jsonl2 =
+        "{\"id\": 2, \"source\": \"stackoverflow\", "
+        "\"title\": \"Как сохранить и восстановить базу данных PostgreSQL?\", "
+        "\"text\": \"Как сохранить и восстановить базу данных PostgreSQL?. "
+        "Например, имеется пользователь postgres, база base и доступ trust.\"}";
+
+    const char* jsonl3 =
+        "{\"id\": 3, \"source\": \"wiki\", "
+        "\"title\": \"Литва\", "
+        "\"text\": \"Литва --- государство в Северной Европе. Столица --- Вильнюс. "
+        "Язык --- литовский. Население --- 2 895 058 человек.\"}";
+
     DocumentCollection docs;
-    init_document_collection(&docs, 5);
-    
-    const char* html1 = 
-        "<!DOCTYPE html>\n"
-        "<html>\n"
-        "<head><title>Rock Music Collection</title></head>\n"
-        "<body>\n"
-        "<h1>AC/DC - Back in Black</h1>\n"
-        "<div class=\"lyrics\">Back in black I hit the sack\n"
-        "I've been too long I'm glad to be back</div>\n"
-        "<p><strong>Genre:</strong> Hard Rock</p>\n"
-        "<p><strong>Year:</strong> 1980</p>\n"
-        "</body>\n"
-        "</html>";
-    
-    const char* html2 = 
-        "<!DOCTYPE html>\n"
-        "<html lang=\"ru\">\n"
-        "<head><title>Queen - Bohemian Rhapsody</title></head>\n"
-        "<body>\n"
-        "<h1>Bohemian Rhapsody</h1>\n"
-        "<p>Легендарная песня группы <em>Queen</em> из альбома <strong>A Night at the Opera</strong></p>\n"
-        "<p>Жанры: Прогрессив-рок, Хард-рок</p>\n"
-        "</body>\n"
-        "</html>";
-    
-    const char* html3 = 
-        "<!DOCTYPE html>\n"
-        "<html>\n"
-        "<head><title>Pop Music Hits</title></head>\n"
-        "<body>\n"
-        "<h1>Michael Jackson - Thriller</h1>\n"
-        "<p>The best-selling album of all time</p>\n"
-        "<ul>\n"
-        "<li>Genre: Pop, Funk, Disco</li>\n"
-        "<li>Year: 1982</li>\n"
-        "</ul>\n"
-        "</body>\n"
-        "</html>";
-    
-    Document doc1 = parse_html_document("demo1.html", 1);
-    free(doc1.original_html); doc1.original_html = nullptr;
-    free(doc1.content);       doc1.content = nullptr;
-    free(doc1.title);         doc1.title = nullptr;
-    doc1.title = extract_title_from_html(html1);
-    doc1.content = extract_text_from_html(html1);
-    doc1.word_count = count_words(doc1.content);
-    
-    Document doc2 = parse_html_document("demo2.html", 2);
-    free(doc2.original_html); doc2.original_html = nullptr;
-    free(doc2.content);       doc2.content = nullptr;
-    free(doc2.title);         doc2.title = nullptr;
-    doc2.title = extract_title_from_html(html2);
-    doc2.content = extract_text_from_html(html2);
-    doc2.word_count = count_words(doc2.content);
-    
-    Document doc3 = parse_html_document("demo3.html", 3);
-    free(doc3.original_html); doc3.original_html = nullptr;
-    free(doc3.content);       doc3.content = nullptr;
-    free(doc3.title);         doc3.title = nullptr;
-    doc3.title = extract_title_from_html(html3);
-    doc3.content = extract_text_from_html(html3);
-    doc3.word_count = count_words(doc3.content);
-    
-    add_document(&docs, doc1);
-    add_document(&docs, doc2);
-    add_document(&docs, doc3);
-    
-    printf("Created %d test HTML documents:\n", docs.count);
+    docs_init(&docs, 5);
+
+    const char* lines[3] = {jsonl1, jsonl2, jsonl3};
+    for (int i = 0; i < 3; i++) {
+        Document doc = {};
+        doc.id = i + 1;
+        doc.filepath = dup_str("demo docs.jsonl");
+        doc.title = json_field(lines[i], "title");
+        doc.content = json_field(lines[i], "text");
+        doc.original_html = dup_str("");
+        doc.word_count = count_words_in(doc.content);
+        docs_add(&docs, doc);
+    }
+
+    printf("Created %d test documents:\n", docs.count);
     for (int i = 0; i < docs.count; i++) {
-        printf("  %d. %s (%d words)\n", 
+        printf("  %d. %s (%d words)\n",
                docs.documents[i].id,
                docs.documents[i].title,
                docs.documents[i].word_count);
     }
     printf("\n");
-    
-    
+
     BooleanIndex* index = (BooleanIndex*)calloc(1, sizeof(BooleanIndex));
-    init_index(index, 10);
-    
+    index_init(index, 10);
+
     for (int i = 0; i < docs.count; i++) {
         Document* doc = &docs.documents[i];
-        TokenArray tokens = tokenize_text(doc->content);
-        
+        WordList tokens = split_words(doc->content);
+
         for (int j = 0; j < tokens.count; j++) {
-            add_to_index(index, tokens.tokens[j], doc->id, j);
+            index_add(index, tokens.tokens[j], doc->id, j);
         }
-        
-        free_tokens(&tokens);
+
+        free_word_list(&tokens);
     }
-    
+
     printf("Index created. Total unique terms: %d\n\n", index->count);
-    
-    
-    printf("1. Search for 'rock':\n");
-    IndexEntry* rock_entry = find_term(index, "rock");
-    if (rock_entry) {
-        printf("   Found in %d documents: ", rock_entry->doc_count);
-        for (int i = 0; i < rock_entry->doc_count; i++) {
-            printf("%d ", rock_entry->doc_ids[i]);
+
+    printf("1. Search for 'postgres':\n");
+    TermEntry* term = index_find(index, "postgres");
+    if (term) {
+        printf("   Found in %d documents: ", term->doc_count);
+        for (int i = 0; i < term->doc_count; i++) {
+            printf("%d ", term->doc_ids[i]);
         }
         printf("\n");
     }
-    
-    printf("\n2. Boolean AND search 'black AND back':\n");
-    int and_count;
-    int* and_results = boolean_and(index, "black", "back", &and_count);
-    if (and_results) {
-        printf("   Found %d documents: ", and_count);
-        for (int i = 0; i < and_count; i++) {
-            printf("%d ", and_results[i]);
+
+    printf("\n2. Boolean AND search 'письмо AND smtp':\n");
+    int and_found;
+    int* and_docs = boolean_and(index, "письмо", "smtp", &and_found);
+    if (and_docs) {
+        printf("   Found %d documents: ", and_found);
+        for (int i = 0; i < and_found; i++) {
+            printf("%d ", and_docs[i]);
         }
         printf("\n");
-        free(and_results);
+        free(and_docs);
     }
-    
-    printf("\n3. Boolean OR search 'queen OR jackson':\n");
-    int or_count;
-    int* or_results = boolean_or(index, "queen", "jackson", &or_count);
-    if (or_results) {
-        printf("   Found %d documents: ", or_count);
-        for (int i = 0; i < or_count; i++) {
-            printf("%d ", or_results[i]);
+
+    printf("\n3. Boolean OR search 'postgres OR литва':\n");
+    int or_found;
+    int* or_docs = boolean_or(index, "postgres", "литва", &or_found);
+    if (or_docs) {
+        printf("   Found %d documents: ", or_found);
+        for (int i = 0; i < or_found; i++) {
+            printf("%d ", or_docs[i]);
         }
         printf("\n");
-        free(or_results);
+        free(or_docs);
     }
-    
-    printf("\n4. Phrase search 'back in':\n");
-    int phrase_count;
-    int* phrase_results = phrase_search(index, "back in", &phrase_count);
-    if (phrase_results) {
-        printf("   Found %d documents: ", phrase_count);
-        for (int i = 0; i < phrase_count; i++) {
-            printf("%d ", phrase_results[i]);
+
+    printf("\n4. Phrase search 'базу данных':\n");
+    int phrase_found;
+    int* phrase_docs = phrase_search(index, "базу данных", &phrase_found);
+    if (phrase_docs) {
+        printf("   Found %d documents: ", phrase_found);
+        for (int i = 0; i < phrase_found; i++) {
+            printf("%d ", phrase_docs[i]);
         }
         printf("\n");
-        free(phrase_results);
+        free(phrase_docs);
     }
-    
-    
-    free_index(index);
-    free_document_collection(&docs);
-    
+
+    printf("\n5. Boolean NOT search 'NOT postgres':\n");
+    int not_found;
+    int* not_docs = boolean_not(index, "postgres", &docs, &not_found);
+    if (not_docs) {
+        printf("   Found %d documents: ", not_found);
+        for (int i = 0; i < not_found; i++) {
+            printf("%d ", not_docs[i]);
+        }
+        printf("\n");
+        free(not_docs);
+    }
+
+    index_free(index);
+    docs_free(&docs);
+
     printf("\n=== Demo completed ===\n");
 }
 
 int main(int argc, char* argv[]) {
     if (argc < 2) {
-        print_help();
+        show_usage();
         return 1;
     }
     
     if (strcmp(argv[1], "build") == 0 && argc == 4) {
-        build_index(argv[2], argv[3]);
+        cmd_build(argv[2], argv[3]);
     } else if (strcmp(argv[1], "search") == 0 && argc == 4) {
-        search_index(argv[2], argv[3]);
+        cmd_search(argv[2], argv[3]);
     } else if (strcmp(argv[1], "demo") == 0) {
-        run_demo();
+        cmd_demo();
     } else if (strcmp(argv[1], "stats") == 0) {
-        show_stats();
+        cmd_stats();
     } else {
-        print_help();
+        show_usage();
         return 1;
     }
     

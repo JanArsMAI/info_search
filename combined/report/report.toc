@@ -1,0 +1,46 @@
+\babel@toc {russian}{}\relax 
+\contentsline {section}{Лабораторная работа \textnumero 1 \enquote {Добыча корпуса документов}}{2}{section*.4}%
+\contentsline {subsection}{\numberline {1}Описание}{3}{subsection.1.1}%
+\contentsline {subsubsection}{\numberline {1.1}Откуда взяты данные}{3}{subsubsection.1.1.1}%
+\contentsline {subsubsection}{\numberline {1.2}Как устроен корпус}{3}{subsubsection.1.1.2}%
+\contentsline {subsubsection}{\numberline {1.3}Разбиение на документы}{3}{subsubsection.1.1.3}%
+\contentsline {subsubsection}{\numberline {1.4}Выделение текста}{4}{subsubsection.1.1.4}%
+\contentsline {subsubsection}{\numberline {1.5}Готовые поисковики по этому набору документов}{4}{subsubsection.1.1.5}%
+\contentsline {subsubsection}{\numberline {1.6}Примеры запросов и что не так с выдачей}{4}{subsubsection.1.1.6}%
+\contentsline {subsubsection}{\numberline {1.7}Статистика по корпусу}{5}{subsubsection.1.1.7}%
+\contentsline {subsection}{\numberline {2}Исходный код}{6}{subsection.1.2}%
+\contentsline {subsection}{\numberline {3}Выводы}{9}{subsection.1.3}%
+\contentsline {section}{Лабораторная работа \textnumero 2 \enquote {Поисковый робот}}{11}{section*.7}%
+\contentsline {subsection}{\numberline {1}Описание}{12}{subsection.2.1}%
+\contentsline {subsubsection}{\numberline {1.1}Общее устройство}{12}{subsubsection.2.1.1}%
+\contentsline {subsubsection}{\numberline {1.2}Конфигурация}{12}{subsubsection.2.1.2}%
+\contentsline {subsubsection}{\numberline {1.3}Схема документа в MongoDB}{13}{subsubsection.2.1.3}%
+\contentsline {subsubsection}{\numberline {1.4}Возобновление работы}{13}{subsubsection.2.1.4}%
+\contentsline {subsubsection}{\numberline {1.5}Переобкачка изменившихся документов}{13}{subsubsection.2.1.5}%
+\contentsline {subsubsection}{\numberline {1.6}Особенности реализации}{13}{subsubsection.2.1.6}%
+\contentsline {subsubsection}{\numberline {1.7}Статистика запуска}{14}{subsubsection.2.1.7}%
+\contentsline {subsection}{\numberline {2}Исходный код}{15}{subsection.2.2}%
+\contentsline {subsection}{\numberline {3}Выводы}{17}{subsection.2.3}%
+\contentsline {section}{Лабораторная работа \textnumero 3-5 \enquote {Токенизация, стемминг, закон Ципфа}}{19}{section*.10}%
+\contentsline {subsection}{\numberline {1}Описание}{20}{subsection.3.1}%
+\contentsline {subsubsection}{\numberline {1.1}Общее устройство}{20}{subsubsection.3.1.1}%
+\contentsline {subsubsection}{\numberline {1.2}Препроцессинг: извлечение текста}{20}{subsubsection.3.1.2}%
+\contentsline {subsubsection}{\numberline {1.3}Правила токенизации}{20}{subsubsection.3.1.3}%
+\contentsline {subsubsection}{\numberline {1.4}Достоинства и недостатки метода}{21}{subsubsection.3.1.4}%
+\contentsline {subsubsection}{\numberline {1.5}Примеры неудачных токенов}{22}{subsubsection.3.1.5}%
+\contentsline {subsubsection}{\numberline {1.6}Статистика запуска}{23}{subsubsection.3.1.6}%
+\contentsline {subsubsection}{\numberline {1.7}Время и скорость}{23}{subsubsection.3.1.7}%
+\contentsline {subsubsection}{\numberline {1.8}Закон Ципфа}{24}{subsubsection.3.1.8}%
+\contentsline {subsubsection}{\numberline {1.9}Стемминг}{25}{subsubsection.3.1.9}%
+\contentsline {subsection}{\numberline {2}Исходный код}{27}{subsection.3.2}%
+\contentsline {subsection}{\numberline {3}Выводы}{31}{subsection.3.3}%
+\contentsline {section}{Лабораторная работа \textnumero 7-8 \enquote {Булев поиск}}{34}{section*.13}%
+\contentsline {subsection}{\numberline {1}Описание реализации}{34}{subsection.4.1}%
+\contentsline {subsubsection}{\numberline {1.1}Как устроена система}{34}{subsubsection.4.1.1}%
+\contentsline {subsubsection}{\numberline {1.2}Структура индекса}{35}{subsubsection.4.1.2}%
+\contentsline {subsubsection}{\numberline {1.3}Поисковые операции}{36}{subsubsection.4.1.3}%
+\contentsline {subsubsection}{\numberline {1.4}Язык запросов и разбор}{36}{subsubsection.4.1.4}%
+\contentsline {subsubsection}{\numberline {1.5}Сохранение и загрузка индекса}{37}{subsubsection.4.1.5}%
+\contentsline {subsubsection}{\numberline {1.6}Статистика и результаты}{37}{subsubsection.4.1.6}%
+\contentsline {subsubsection}{\numberline {1.7}Особенности реализации}{38}{subsubsection.4.1.7}%
+\contentsline {subsection}{\numberline {2}Выводы}{39}{subsection.4.2}%

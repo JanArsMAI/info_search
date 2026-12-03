@@ -1,0 +1,32 @@
+db:
+  host: localhost
+  port: 27017
+  database: robot
+  collection: documents
+
+logic:
+  delay_between_requests: 2.0
+  max_documents_per_source: 15000
+  refresh_interval_days: 7
+  retry_attempts: 3
+  timeout_seconds: 30
+
+sources:
+  stackoverflow:
+    enabled: true
+    docs_path: "../lab1/corpus/extracted/stackexchange/docs.jsonl"
+    source_name: "ru.stackoverflow.com"
+  wiki:
+    enabled: true
+    docs_path: "../lab1/corpus/extracted/wiki/docs.jsonl"
+    source_name: "ru.wikipedia.org"
+
+robots_txt:
+  honor_robots_txt: true
+  user_agent: "CorpusCrawlerBot/1.0"
+  crawl_delay: 5
+
+logging:
+  level: "INFO"
+  file: "robot.log"
+  max_size_mb: 10

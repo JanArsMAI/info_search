@@ -3,7 +3,7 @@ MONGO_PORT := 27017
 MONGO_IMAGE := docker.io/library/mongo:latest
 MONGO_DATA := mongo_data
 
-CONFIG := config.yaml
+CONFIG := settings.yaml
 PYTHON := python3
 
 .PHONY: mongo-up mongo-down mongo-shell mongo-logs \
@@ -55,7 +55,7 @@ install:
 
 ## Запустить поискового робота
 run:
-	$(PYTHON) robot.py $(CONFIG)
+	$(PYTHON) spider.py $(CONFIG)
 
 ## Полная очистка: контейнер + данные MongoDB
 clean:

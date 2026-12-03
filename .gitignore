@@ -1,6 +1,9 @@
 lab1/lyrics_corpus/
 lab1/musicbrainz_corpus/
+lab1/corpus/
 robot.log
 lexer
+text_analyzer
 *.csv
 build/
+.DS_Store

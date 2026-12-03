@@ -1,233 +1,282 @@
 \section{Описание}
 
-\subsection{Источники данных}
-Для построения корпуса использовались два источника данных.
+\subsection{Откуда взяты данные}
+Корпус собран из двух независимых публичных дампов.
 
-\textbf{Подкорпус текстов песен.} Список популярных треков получается из
-\MYhref{https://www.last.fm/api}{Last.fm API} (метод \texttt{chart.gettoptracks}),
-а текст песни для каждого трека --- из бесплатного
-\MYhref{https://api.lyrics.ovh}{Lyrics.ovh API} (запрос вида
-\texttt{/v1/\{артист\}/\{название\}}). Last.fm используется с бесплатным ключом
-API, Lyrics.ovh ключа не требует.
+\textbf{ru.stackoverflow.com.} Стек-дамп русскоязычного Stack Overflow из
+Stack Exchange Data Dump на
+\MYhref{https://archive.org/details/stackexchange}{archive.org} --- файл
+\texttt{ru.stackoverflow.com.7z} ($\sim$1 ГБ), внутри которого лежит
+\texttt{Posts.xml} ($\sim$1{,}9 ГБ в распакованном виде) со всеми вопросами,
+ответами и их метаданными на момент снятия дампа.
 
-\textbf{Подкорпус информации о записях.} Список популярных артистов получается
-из Last.fm API (метод \texttt{chart.gettopartists}), затем для каждого артиста из
-\MYhref{https://musicbrainz.org/doc/MusicBrainz_API}{MusicBrainz API} загружается
-список записей (поиск \texttt{/ws/2/recording}) и подробная информация о каждой
-записи: длительность, жанры, идентификатор MBID.
+\textbf{Русская Википедия.} Официальный дамп
+\MYhref{https://dumps.wikimedia.org/ruwiki/}{dumps.wikimedia.org} --- файл
+\texttt{ruwiki-latest-pages-articles.xml.bz2} ($\sim$376 МБ) со статьями
+основного пространства имён в исходной вики-разметке.
 
-\subsection{Характеристики корпуса}
-Корпус состоит из двух подкорпусов. Каждый документ --- HTML-страница,
-сгенерированная программой, плюс отдельный JSON-файл с метаданными.
+Оба источника --- регулярно обновляемые официальные дампы: регистрация и
+API-ключи не нужны, файлы просто скачиваются по HTTP.
 
-В подкорпусе текстов песен документ содержит название трека, исполнителя и текст
-песни (блок \texttt{div.lyrics}). Метаданные: артист, название, длина текста,
-число слов, время загрузки, источник данных.
+\subsection{Как устроен корпус}
+Исходный материал обоих подкорпусов --- XML, но разной структуры. В
+\texttt{Posts.xml} каждый пост --- элемент \texttt{row} с атрибутами:
+\texttt{Id}, \texttt{PostTypeId} (1 --- вопрос, 2 --- ответ), \texttt{Title},
+\texttt{Body} (HTML-разметка), \texttt{Tags}, \texttt{Score},
+\texttt{ViewCount}, \texttt{CreationDate}. В дампе Википедии каждая статья
+--- элемент \texttt{page}: \texttt{title}, \texttt{id}, \texttt{ns}
+(пространство имён), флаг \texttt{redirect} и \texttt{revision}, внутри
+которого лежат \texttt{text} (вики-разметка) и \texttt{timestamp} последней
+правки.
 
-В подкорпусе записей MusicBrainz документ содержит название записи, исполнителя,
-длительность, жанры и MBID. Метаданные: MBID, артист, название, время загрузки.
-
-Разметка документов --- HTML, метаданные хранятся в формате JSON.
+После обработки каждый подкорпус --- файл \texttt{docs.jsonl} (JSON Lines):
+одна строка --- один документ с полями \texttt{id} (порядковый номер),
+\texttt{external\_id} (Id поста / Id страницы), \texttt{source},
+\texttt{title}, \texttt{text} и блок \texttt{meta}. Для Stack Overflow в
+\texttt{meta} сохраняются URL вопроса, дата создания, теги, рейтинг, число
+просмотров и размер исходного HTML; для Википедии --- URL статьи, время
+последней правки и размер исходного вики-текста.
 
 \subsection{Разбиение на документы}
-Корпус разбит на документы по принципу \enquote{один объект --- один документ}:
-каждый трек сохраняется в файл \texttt{track\_\{N\}.html} с метаданными
-\texttt{track\_\{N\}\_full.json}, каждая запись MusicBrainz --- в файл
-\texttt{recording\_\{mbid\}.html} с метаданными \texttt{recording\_\{N\}.json}.
-Такое разбиение позволяет обрабатывать документы независимо друг от друга.
+Принцип разбиения --- \enquote{один объект = один документ}: для Stack
+Overflow документ --- вопрос (\texttt{PostTypeId=1}) с непустым заголовком
+(ответы не входят), для Википедии --- статья основного пространства имён
+(\texttt{ns=0}), не редирект. Из каждого источника берутся первые подходящие
+документы, у которых после очистки текст не короче 100 символов (короткие
+заглушки и пустые страницы отсеиваются). При таком разбиении любой документ
+можно обрабатывать независимо от остальных.
 
 \subsection{Выделение текста}
-Сырые данные --- HTML-страницы. Текст выделяется из размеченных блоков: для
-текстов песен --- содержимое блока \texttt{div.lyrics}, для записей --- текстовое
-содержимое информационных блоков (название, исполнитель, длительность, жанры).
-HTML-теги, CSS-оформление и служебные элементы (стили, футер, статистика)
-отбрасываются.
+У подкорпусов разная разметка, поэтому и очистка разная. Для Stack Overflow
+из HTML \texttt{Body} снимаются теги; блоки кода (\texttt{<pre>}) заменяются
+заглушкой \texttt{[блок кода]}, строчный код (\texttt{<code>}) --- заглушкой
+\texttt{[код]} (иначе снятие тегов превращает листинг в нечитаемую кашу);
+именованные мнемоники (\texttt{\&lt;}, \texttt{\&amp;} и~т.\,п.)
+раскрываются, пробельные символы схлопываются. Текст документа ---
+\enquote{заголовок + тело вопроса}.
 
-\subsection{Существующие поисковики}
-Для поиска по выбранному набору документов уже можно использовать:
+Для Википедии очистка намеренно лёгкая: удаляются сноски \texttt{<ref>},
+HTML-комментарии и внешние ссылки \texttt{[url подпись]} (остаётся подпись);
+скобки внутренних ссылок \texttt{[[...]]} раскрываются, у шаблонов
+\texttt{\{\{имя|параметры\}\}} отбрасывается имя. Заголовки
+\texttt{== ... ==}, списки, параметры карточек и категории сохраняются как
+обычный текст; вложенные конструкции (шаблон внутри шаблона) регулярками не
+разбираются и остаются как есть.
+
+\subsection{Готовые поисковики по этому набору документов}
+Оба источника публичны, поэтому искать по ним можно штатными средствами:
 
 \begin{itemize}
-    \item \textbf{Google с ограничением по сайтам} --- для поиска текстов песен:
-    тексты тех же песен доступны на публичных сайтах (genius.com, azlyrics.com),
-    поэтому запросы вида \texttt{site:genius.com \{артист\} \{название\}} находят
-    те же документы, что и в корпусе;
-    \item \textbf{встроенный поиск MusicBrainz}
-    (\MYhref{https://search.musicbrainz.org}{search.musicbrainz.org}) --- для
-    поиска записей по артисту и названию.
+    \item \textbf{встроенный поиск ru.stackoverflow.com} и \textbf{Google с
+    сайтовым ограничением} (\texttt{site:ru.stackoverflow.com ...}) --- по
+    вопросам;
+    \item \textbf{встроенный поиск Википедии} и \textbf{Google}
+    (\texttt{site:ru.wikipedia.org ...}) --- по статьям.
 \end{itemize}
 
-\subsection{Примеры запросов и недостатки выдачи}
+\subsection{Примеры запросов и что не так с выдачей}
 
 \begin{enumerate}
-    \item Google: \texttt{Olivia Rodrigo "stupid song" site:genius.com} --- текст
-    находится, но его версия может отличаться от скачанной с Lyrics.ovh (другая
-    пунктуация и форматирование).
-    \item Google: \texttt{Taylor Swift "Patient Zero" текст песни} --- в выдаче
-    много дублей одного и того же текста на разных сайтах, страницы с рекламой и
-    новости, а не только сам текст.
-    \item Поиск MusicBrainz: \texttt{artist:"Radiohead" recording:"Just"} ---
-    нужная запись находится, но вместе с ней десятки похожих (ремастеры,
-    live-версии, сборники), из которых сложно выбрать нужную.
+    \item Google: \texttt{site:ru.stackoverflow.com python письмо с
+    вложением smtp} --- нужный вопрос (первый документ корпуса) находится,
+    но рядом более поздние вопросы, ответы и закрытые дубли: выдача
+    ограничена сайтом, а не нашим корпусом (в корпусе --- только вопросы до
+    сентября 2012 года).
+    \item Встроенный поиск ru.stackoverflow.com: \texttt{postgres
+    восстановить базу} --- находит вопрос, но ранжирует по голосам и
+    актуальности всего сайта, а не по нашему подкорпусу; в выдачу попадают и
+    ответы, которых в корпусе нет.
+    \item Google: \texttt{site:ru.wikipedia.org Тюбинген ботанический сад}
+    --- статья находится, но Google индексирует текущую версию страницы, а в
+    корпусе --- версия на момент дампа; содержимое уже разошлось, плюс в
+    выдачу попадают служебные страницы и обсуждения.
+    \item Встроенный поиск Википедии: \texttt{Литва столица население} ---
+    ищет и по названиям, и по полному тексту, но не поддерживает фразовый
+    поиск и операторы, поэтому по составным запросам выдача шумная.
 \end{enumerate}
 
-Общие недостатки: поисковики не ограничены нашим корпусом (выдают документы,
-которых в нём нет), а поиск MusicBrainz работает только по метаданным, а не по
-содержимому документа.
+Общая проблема: поисковики не ограничены нашим корпусом (в выдачу попадают
+документы, которых в нём нет, а корпусные документы могут отличаться от
+проиндексированных версий), а их ранжирование нам не подконтрольно.
 
 \subsection{Статистика по корпусу}
-Статистика приведена для целевого размера корпуса --- 30000 документов (по 15000
-в каждом подкорпусе) документам.
+Цифры приведены для целевого объёма --- 30000 документов (по 15000 на
+подкорпус).
 
 \begin{tabular}{|l|c|c|c|}
 \hline
-Показатель & Тексты песен & Записи & Всего \\ \hline
-Размер \enquote{сырых} данных & $\sim$57 МБ & $\sim$41 МБ & $\sim$98 МБ \\ \hline
+Показатель & Stack Overflow & Википедия & Всего \\ \hline
+Размер \enquote{сырых} данных & $\sim$1012 МБ (7z; Posts.xml --- 1{,}88 ГБ) & $\sim$376 МБ (bz2) & $\sim$1{,}36 ГБ \\ \hline
 Количество документов & 15000 & 15000 & 30000 \\ \hline
-Размер выделенного текста & $\sim$20 МБ & $\sim$6 МБ & $\sim$26 МБ \\ \hline
-Средний размер документа & $\sim$3{,}8 КБ & $\sim$2{,}7 КБ & $\sim$3{,}3 КБ \\ \hline
-Средний объём текста в документе & $\sim$1{,}3 КБ & $\sim$0{,}4 КБ & $\sim$0{,}9 КБ \\ \hline
+Размер выделенного текста & $\sim$8{,}9 МБ (5{,}4 млн симв.) & $\sim$362 МБ (218{,}3 млн симв.) & $\sim$371 МБ \\ \hline
+Средний размер документа & $\sim$918 байт & $\sim$39{,}9 КБ & --- \\ \hline
+Средний объём текста в документе & $\sim$360 симв. (621 байт) & $\sim$14551 симв. (24{,}7 КБ) & --- \\ \hline
 \end{tabular}
+
+Разница средних объёмов объясняется природой источников: вопрос на Stack
+Overflow --- это пара предложений (плюс код за заглушкой), статья Википедии
+--- цельный текст на десятки килобайт.
 
 \pagebreak
 
 \section{Исходный код}
-Программа \texttt{parser.py} написана на Python 3 и использует библиотеку
-\texttt{requests}. Она состоит из двух классов: \texttt{LyricsOvhParser}
-(подкорпус текстов песен) и \texttt{MusicBrainzParser} (подкорпус записей).
+Программа \texttt{corpus\_fetcher.py} написана на Python 3. Из внешних
+библиотек используется только \texttt{requests} (скачивание) и \texttt{py7zr}
+либо системный \texttt{7z} (распаковка архива Stack Exchange); разбор XML,
+bz2 и очистка текста --- стандартной библиотекой. Логика разделена на два
+класса: \texttt{StackExchangeFetcher} отвечает за подкорпус вопросов,
+\texttt{WikiFetcher} --- за подкорпус статей.
 
-Этапы работы \texttt{LyricsOvhParser}:
+Что делает \texttt{StackExchangeFetcher}:
 \begin{enumerate}
-    \item получение страницы популярных треков из Last.fm API;
-    \item для каждого трека --- запрос текста из Lyrics.ovh;
-    \item сохранение HTML-документа и JSON-метаданных.
+    \item скачивает \texttt{ru.stackoverflow.com.7z} с archive.org;
+    \item распаковывает из архива \texttt{Posts.xml};
+    \item потоково разбирает его, отбирая вопросы;
+    \item чистит HTML, пишет \texttt{docs.jsonl} и копит статистику.
 \end{enumerate}
 
-Этапы работы \texttt{MusicBrainzParser}:
+Что делает \texttt{WikiFetcher}:
 \begin{enumerate}
-    \item получение страницы популярных артистов из Last.fm API;
-    \item поиск записей артиста в MusicBrainz (постранично, по 100 записей);
-    \item загрузка подробной информации о каждой записи;
-    \item сохранение HTML-документа и JSON-метаданных.
+    \item скачивает \texttt{ruwiki-latest-pages-articles.xml.bz2};
+    \item потоково читает bz2 прямо в XML-парсер, отбирая статьи ns=0 без
+    редиректов;
+    \item чистит вики-разметку, пишет \texttt{docs.jsonl} и копит статистику.
 \end{enumerate}
 
-При написании кода пришлось учесть особенности реальных API: временные сбои
-серверов (повторные попытки запроса), зависание отдельных запросов (таймауты),
-ограничение частоты запросов MusicBrainz (пауза 1{,}2~с между запросами) и
-отсутствие части текстов (около 15--20\% треков возвращают 404, такие треки
-пропускаются).
+Гигабайтные файлы заставили предусмотреть следующее: обрывы соединения
+(докачка по \texttt{Range} и повторные попытки с нарастающей паузой),
+зависание отдельных запросов (таймауты) и память (потоковый разбор
+\texttt{iterparse} с освобождением элементов --- \texttt{Posts.xml} на
+1{,}9 ГБ целиком в память не помещается).
 
-Получение списка популярных треков из Last.fm (с повторными попытками при сбое):
+Скачивание большого файла с докачкой и повторами:
 
 \begin{lstlisting}[language=Python]
-def get_popular_tracks(self, page=1, page_size=20):
-    api_key = "..."
-    url = "https://ws.audioscrobbler.com/2.0/"
-    params = {
-        "method": "chart.gettoptracks",
-        "api_key": api_key,
-        "format": "json",
-        "page": page,
-        "limit": page_size
-    }
-    for attempt in range(3):
+def download_file(url, dest_path, retries=5):
+    for attempt in range(1, retries + 1):
+        part_size = os.path.getsize(dest_path) \
+            if os.path.exists(dest_path) else 0
+        headers = {"User-Agent": USER_AGENT}
+        if part_size:
+            headers["Range"] = f"bytes={part_size}-"  # resume
         try:
-            response = self.session.get(url, params=params, timeout=30)
-            if response.status_code == 200:
-                data = response.json()
-                tracks = data.get("tracks", {}).get("track", [])
-                track_list = []
-                for track in tracks:
-                    artist = track.get("artist", {}).get("name", "")
-                    title = track.get("name", "")
-                    if artist and title:
-                        track_list.append((artist, title))
-                return track_list
+            with requests.get(url, headers=headers,
+                              stream=True, timeout=60) as r:
+                if part_size and r.status_code == 416:
+                    return dest_path        # file already complete
+                r.raise_for_status()
+                resume = part_size and r.status_code == 206
+                with open(dest_path, "ab" if resume else "wb") as f:
+                    for chunk in r.iter_content(chunk_size=CHUNK_SIZE):
+                        f.write(chunk)
+                return dest_path
         except Exception:
-            pass
-        time.sleep(2 * (attempt + 1))
-    return None
+            time.sleep(5 * attempt)         # pause grows with retries
+    raise RuntimeError(f"download failed: {url}")
 \end{lstlisting}
 
-Запрос текста песни из Lyrics.ovh (таймаут и повтор при ошибке сервера):
+Потоковый разбор \texttt{Posts.xml}: вопросы --- строки \texttt{row} с
+\texttt{PostTypeId=1}; память не растёт, потому что каждый элемент
+освобождается сразу после разбора:
 
 \begin{lstlisting}[language=Python]
-def get_lyrics(self, artist, title):
-    url = f"{self.base_url}/{quote_plus(artist)}/{quote_plus(title)}"
-    for attempt in range(2):
-        try:
-            response = self.session.get(url, timeout=30)
-            if response.status_code == 200:
-                lyrics = response.json().get("lyrics", "")
-                if lyrics and len(lyrics.strip()) > 50:
-                    return lyrics.strip()
-                return None
-            elif response.status_code == 404:
-                return None
-            elif response.status_code >= 500 and attempt == 0:
-                continue
-            return None
-        except Exception:
-            if attempt == 0:
-                continue
-            return None
-    return None
+def iter_questions(self):
+    root = None
+    for event, elem in ET.iterparse(self.posts_path,
+                                    events=("start", "end")):
+        if event == "start":
+            if root is None:
+                root = elem
+            continue
+        if elem.tag != "row":
+            continue
+        attrs = elem.attrib
+        if attrs.get("PostTypeId") == "1" and attrs.get("Title"):
+            yield {
+                "external_id": attrs.get("Id", ""),
+                "title": attrs["Title"],
+                "body_html": attrs.get("Body", ""),
+                "tags": attrs.get("Tags", ""),
+                "score": int(attrs.get("Score", "0") or 0),
+                "views": int(attrs.get("ViewCount", "0") or 0),
+                "timestamp": attrs.get("CreationDate", ""),
+            }
+        elem.clear()
+        root.clear()
 \end{lstlisting}
 
-Основной цикл загрузки текстов (различаются ошибка API и конец списка,
-защита от вечной пагинации при отказе сервиса):
+Очистка HTML из \texttt{Body} вопроса (блоки кода --- заглушками, прочие
+теги снимаются, мнемоники раскрываются):
 
 \begin{lstlisting}[language=Python]
-while downloaded < max_tracks:
-    tracks = self.get_popular_tracks(page, page_size)
-    if tracks is None:            # API error -> retry the page
-        page_errors += 1
-        if page_errors >= 3:
+def clean_html(body):
+    text = PRE_RE.sub(PRE_PLACEHOLDER, body)   # <pre> -> placeholder
+    text = CODE_RE.sub(CODE_PLACEHOLDER, text) # <code> -> placeholder
+    text = TAG_RE.sub(" ", text)               # other tags stripped
+    for entity, char in NAMED_ENTITIES:        # &lt; &amp; etc.
+        text = text.replace(entity, char)
+    return " ".join(text.split())
+\end{lstlisting}
+
+Очистка вики-разметки (сноски и комментарии --- целиком, ссылки и шаблоны
+разворачиваются изнутри наружу):
+
+\begin{lstlisting}[language=Python]
+def _flatten_template(match):
+    content = match.group(1)
+    if "|" in content:
+        return "|" + content.split("|", 1)[1]  # drop template name
+    return " "
+
+def clean_wikitext(raw):
+    text = COMMENT_RE.sub(" ", raw)
+    text = REF_RE.sub(" ", text)               # <ref>...</ref>
+    text = WIKI_LINK_RE.sub(r"\1", text)       # [[a|b]] -> b
+    text = EXT_LINK_RE.sub(r"\1", text)        # [url b] -> b
+    while TEMPLATE_RE.search(text):            # innermost first
+        text = TEMPLATE_RE.sub(_flatten_template, text)
+    text = WIKI_TAG_RE.sub(" ", text)
+    text = QUOTE_RE.sub(" ", text)             # ''' '' bold/italic
+    return " ".join(text.split())
+\end{lstlisting}
+
+Главный цикл построения подкорпуса (фильтр по длине, запись JSON Lines,
+накопление статистики):
+
+\begin{lstlisting}[language=Python]
+with open(self.docs_path, "w", encoding="utf-8") as out:
+    doc_id = 0
+    for question in self.iter_questions():
+        body_text = clean_html(question["body_html"])
+        text = f"{question['title']}. {body_text}"
+        if len(text) < MIN_TEXT_CHARS:         # too short -> skip
+            continue
+        doc_id += 1
+        doc = {
+            "id": doc_id,
+            "external_id": question["external_id"],
+            "source": self.SOURCE,
+            "title": question["title"],
+            "text": text,
+            "meta": {
+                "url": f"https://ru.stackoverflow.com/questions/"
+                       f"{question['external_id']}",
+                "timestamp": question["timestamp"],
+                "tags": format_tags(question["tags"]),
+                "score": question["score"],
+                "views": question["views"],
+                "raw_length_bytes":
+                    len(question["body_html"].encode("utf-8")),
+                "language": "ru",
+            },
+        }
+        out.write(json.dumps(doc, ensure_ascii=False) + "\n")
+        self._accumulate(stats, doc)
+        if doc_id >= target:
             break
-        continue
-    if not tracks:                # track list is exhausted
-        break
-    for artist, title in tracks:
-        lyrics = self.get_lyrics(artist, title)
-        if lyrics:
-            self.save_lyrics_html(artist, title, lyrics, downloaded + 1)
-            downloaded += 1
-        else:
-            consecutive_failures += 1
-            if consecutive_failures >= 50:
-                break
-    page += 1
 \end{lstlisting}
 
-Основной цикл загрузки записей MusicBrainz (топ-артисты Last.fm, постраничный
-поиск записей, пропуск повторов по MBID):
-
-\begin{lstlisting}[language=Python]
-while downloaded < max_recordings:
-    artists = self.get_top_artists(artist_page, 50)
-    if not artists:
-        break
-    for artist in artists:
-        offset = 0
-        while downloaded < max_recordings:
-            recordings = self.search_recordings_by_artist_api(
-                artist, limit=100, offset=offset)
-            if recordings is None:    # search failed -> skip artist
-                break
-            if not recordings:        # no more recordings
-                break
-            for recording in recordings:
-                if recording["id"] in processed_ids:
-                    continue
-                processed_ids.add(recording["id"])
-                data = self.get_recording_details(recording["id"])
-                if data:
-                    self.save_recording_html(data, recording["id"])
-                    downloaded += 1
-                time.sleep(1.2)       # MusicBrainz rate limit: 1 req/s
-            if len(recordings) < 100:
-                break
-            offset += 100
-    artist_page += 1
-\end{lstlisting}
+Итоговая статистика обоих подкорпусов сводится в
+\texttt{corpus/analysis/corpus\_stats.json}.
 
 \pagebreak

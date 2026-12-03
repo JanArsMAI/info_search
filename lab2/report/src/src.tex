@@ -1,26 +1,27 @@
 \section{Описание}
 
 \subsection{Общее устройство}
-Поисковый робот --- программа \texttt{robot.py} на Python 3 (библиотеки
-\texttt{requests}, \texttt{pymongo}, \texttt{PyYAML}). Вся логика --- один класс
-\texttt{MusicCrawler}. Робот обкачивает те же два источника, что использовались
-при сборке корпуса в первой лабораторной работе: Lyrics.ovh API и MusicBrainz
-API. Хранилище --- MongoDB.
+Поисковый робот --- программа \texttt{spider.py} на Python 3 (библиотеки
+\texttt{requests}, \texttt{pymongo}, \texttt{PyYAML}). Вся логика сосредоточена
+в одном классе \texttt{CorpusSpider}. Обкачиваются те же два сайта, из дампов
+которых собирался корпус в первой лабораторной работе:
+ru.stackoverflow.com и русская Википедия. Хранилище --- MongoDB.
 
-Робот не бродит по ссылкам: список URL для обкачки строится из метаданных
-корпуса из первой лабораторной работы (файлы \texttt{*.json} в каталогах
-\texttt{metadata}). Для каждого трека из метаданных собирается URL вида
-\texttt{https://api.lyrics.ovh/v1/\{артист\}/\{название\}}, для каждой записи
-MusicBrainz --- \texttt{https://musicbrainz.org/ws/2/recording/\{mbid\}?fmt=json}.
-Таким образом, корпус из первой работы выступает seed-списком, а робот
-переобкачивает те же документы и следит за их изменениями.
+Робот не переходит по ссылкам: список URL на обкачку строится из корпуса
+первой работы (файлы \texttt{docs.jsonl}): для каждого документа берётся его
+URL --- страница вопроса \texttt{ru.stackoverflow.com/questions/\{id\}} или
+статья \texttt{ru.wikipedia.org/wiki/\{название\}}. Корпус, таким образом,
+играет роль seed-списка: робот обкачивает те же документы в их живом,
+текущем виде --- в корпусе лежит версия на момент дампа, а робот следит за
+изменениями страниц.
 
 \subsection{Конфигурация}
-Единственный аргумент робота --- путь до YAML-конфига. В нём три обязательные
-секции: \texttt{db} (подключение к MongoDB), \texttt{logic} (задержка между
-обкачкой, лимит документов на источник, интервал переобкачки, таймауты, число
-повторных попыток) и \texttt{sources} (источники данных и пути к метаданным
-корпуса). Дополнительно --- секции \texttt{robots\_txt} и \texttt{logging}.
+Единственный аргумент запуска --- путь до YAML-конфигурации. Обязательных секций
+три: \texttt{db} (параметры подключения к MongoDB), \texttt{logic} (задержка
+между запросами, лимит документов на источник, интервал переобкачки, таймауты,
+число повторных попыток) и \texttt{sources} (источники данных и пути к
+\texttt{docs.jsonl} корпуса). Необязательные секции --- \texttt{robots\_txt} и
+\texttt{logging}.
 
 \begin{lstlisting}[language=Python]
 db:
@@ -37,13 +38,12 @@ logic:
   timeout_seconds: 30
 
 sources:
-  lyrics_ovh:
-    metadata_dir: "../lab1/lyrics_corpus/metadata"
-    source_name: "Lyrics.ovh"
-  musicbrainz:
-    metadata_dir: "../lab1/musicbrainz_corpus/metadata"
-    source_name: "MusicBrainz"
-    respect_robots_txt: false   # /ws/2 is the official public API
+  stackoverflow:
+    docs_path: "../lab1/corpus/extracted/stackexchange/docs.jsonl"
+    source_name: "ru.stackoverflow.com"
+  wiki:
+    docs_path: "../lab1/corpus/extracted/wiki/docs.jsonl"
+    source_name: "ru.wikipedia.org"
 \end{lstlisting}
 
 \subsection{Схема документа в MongoDB}
@@ -52,101 +52,109 @@ sources:
 \begin{tabular}{|l|p{10cm}|}
 \hline
 Поле & Описание \\ \hline
-\texttt{url} & нормализованный URL (scheme + host + path, для MusicBrainz ---
-без query-параметров); уникальный индекс \\ \hline
-\texttt{html\_content} & \enquote{сырой} текст ответа (для API-источников ---
-тело JSON-ответа как есть) \\ \hline
-\texttt{source} & название источника (Lyrics.ovh / MusicBrainz) \\ \hline
+\texttt{url} & нормализованный URL (scheme + host + path; путь --- в
+percent-encoding, поскольку названия статей Википедии --- кириллица);
+уникальный индекс \\ \hline
+\texttt{html\_content} & \enquote{сырой} HTML-текст страницы как есть \\ \hline
+\texttt{source} & название источника (ru.stackoverflow.com /
+ru.wikipedia.org) \\ \hline
 \texttt{crawl\_timestamp} & дата обкачки, Unix time stamp \\ \hline
 \texttt{content\_hash} & MD5-хэш содержимого, для проверки изменений \\ \hline
-\texttt{title}, \texttt{content\_length}, \ldots & заголовок документа и
-служебные поля (код ответа, Content-Type, Last-Modified) \\ \hline
+\texttt{title}, \texttt{content\_length}, \ldots & заголовок документа
+(тег \texttt{<title>}) и служебные поля (код ответа, Content-Type,
+Last-Modified) \\ \hline
 \texttt{previous\_versions} & история предыдущих версий изменившихся
 документов (хэш, дата, заголовок) \\ \hline
 \end{tabular}
 
 \subsection{Возобновление работы}
-После каждого успешно сохранённого документа робот записывает контрольную
-точку --- последний обработанный URL --- в отдельную коллекцию
-\texttt{crawler\_checkpoints}. При запуске точка загружается, список URL
-строится заново (детерминированно, из тех же метаданных), и робот продолжает
-со следующего после контрольной точки документа. Остановка --- по
-\texttt{Ctrl+C} (SIGINT/SIGTERM): робот завершает текущий документ, сохраняет
-статистику и выходит.
+После каждого успешно сохранённого документа робот фиксирует контрольную
+точку --- последний обработанный URL --- в отдельной коллекции
+\texttt{crawler\_checkpoints}. На старте точка загружается, список URL
+строится заново (детерминированно, из тех же \texttt{docs.jsonl}), и робот
+продолжает с документа, следующего за контрольной точкой. Остановка --- по
+\texttt{Ctrl+C} (SIGINT/SIGTERM): текущий документ завершается, статистика
+сохраняется, процесс выходит.
 
 \subsection{Переобкачка изменившихся документов}
-Документ переобкачивается, если с прошлой обкачки прошло больше
-\texttt{refresh\_interval\_days} дней. Скачанный контент сравнивается по
-MD5-хэшу с сохранённым: если не изменился --- обновляется только
-\texttt{crawl\_timestamp}; если изменился --- документ обновляется, а старая
-версия попадает в \texttt{previous\_versions}.
+Документ переобкачивается, если с прошлого прохода прошло больше
+\texttt{refresh\_interval\_days} дней. Свежескачанный контент сравнивается по
+MD5-хэшу с сохранённым: не изменился --- обновляется только
+\texttt{crawl\_timestamp}; изменился --- документ обновляется целиком, а
+прежняя версия уходит в \texttt{previous\_versions}. Для вопросов Stack
+Overflow и статей Википедии это как раз актуально: вопросы обрастают
+ответами и правками, статьи --- новыми правками.
 
 \subsection{Особенности реализации}
-При написании кода пришлось учесть особенности источников:
+Живые сайты оказались капризнее дампов:
 
 \begin{itemize}
-    \item оба источника --- JSON API, а не HTML-сайты: робот принимает ответы
-    с \texttt{Content-Type} \texttt{text/html} и \texttt{application/json},
-    \enquote{сырой} текст ответа сохраняется как есть;
-    \item robots.txt MusicBrainz содержит \texttt{Disallow: /ws}, под который
-    попадает официальное публичное API \texttt{/ws/2}; поэтому проверка
-    robots.txt отключается отдельно для этого источника (параметр
-    \texttt{respect\_robots\_txt}), для остальных источников она включена;
-    \item в метаданных корпуса есть дубли (одинаковые пары артист---название),
-    поэтому список URL дедуплицируется перед обкачкой;
+    \item оба источника --- обычные HTML-сайты: робот принимает ответы с
+    \texttt{Content-Type} \texttt{text/html} (и XHTML) и сохраняет сырой HTML
+    страницы как есть;
+    \item URL статей Википедии содержат кириллицу: при нормализации путь
+    кодируется в percent-encoding, и один и тот же документ всегда ищется в
+    базе по одному каноническому URL;
+    \item robots.txt обоих сайтов соблюдается: страницы вопросов и статей
+    открыты для обхода, а закрытые пути (поиск, служебные страницы) в
+    seed-список и не попадают;
+    \item список URL дедуплицируется до обкачки --- на случай дублей в
+    корпусе;
     \item сетевые сбои: повторные попытки запроса (3 раза, с backoff), таймаут
-    30~с, пауза 2~с между запросами, чтобы не долбить API.
+    30~с, пауза 2~с между запросами --- чтобы не долбить сайты;
+    \item страницы тяжёлые ($\sim$150 КБ сырого HTML в среднем): полный проход
+    по 30000 документов занимает в MongoDB $\sim$4{,}5 ГБ.
 \end{itemize}
 
 \subsection{Статистика запуска}
-Статистика приведена для целевого размера корпуса --- 30000 документов (по
-15000 из каждого источника).
+Цифры приведены для целевого объёма --- 30000 документов (по 15000 из каждого
+источника).
 
 \begin{tabular}{|l|c|}
 \hline
 Показатель & Значение \\ \hline
 Количество документов & 30000 \\ \hline
-Скорость обкачки & $\sim$0{,}37 док/с (задержка 2~с + время запроса) \\ \hline
-Время полной обкачки & $\sim$22--23 часа \\ \hline
-Средний размер сырого ответа & $\sim$1 КБ (тексты песен $\sim$1{,}5 КБ,
-записи $\sim$0{,}3 КБ) \\ \hline
-Объём сырых данных в БД & $\sim$30 МБ \\ \hline
-Ошибки обкачки & $\sim$0\% (в контрольном прогоне --- 0 из 108) \\ \hline
+Скорость обкачки & $\sim$0{,}4 док/с (задержка 2~с + время запроса) \\ \hline
+Время полной обкачки & $\sim$21 час \\ \hline
+Средний размер сырого ответа & $\sim$150 КБ (вопросы $\sim$130 КБ,
+статьи $\sim$170 КБ) \\ \hline
+Объём сырых данных в БД & $\sim$4{,}5 ГБ \\ \hline
+Ошибки обкачки & $\sim$0\% (в контрольном прогоне --- 0 из 100) \\ \hline
 Интервал переобкачки & 7 дней \\ \hline
 \end{tabular}
 
-Возобновление работы проверено: после остановки и повторного запуска робот
-загрузил контрольную точку и продолжил со следующего документа
+Возобновление работы проверено на практике: после остановки и повторного
+запуска робот поднял контрольную точку и пошёл со следующего документа
 (\texttt{Продолжаем с позиции 2} в логе).
 
 \pagebreak
 
 \section{Исходный код}
-Программа \texttt{robot.py} состоит из класса \texttt{MusicCrawler}. Основные
-блоки: построение списка URL из метаданных, обкачка одного URL
-(\texttt{crawl\_url}), сохранение документа с проверкой изменений
-(\texttt{process\_document}), контрольные точки
-(\texttt{save\_checkpoint}/\texttt{load\_checkpoint}) и основной цикл
-(\texttt{run}).
+Программа \texttt{spider.py} --- один класс \texttt{CorpusSpider}. Ключевые
+блоки: построение списка URL из \texttt{docs.jsonl} корпуса
+(\texttt{collect\_source\_urls}), обкачка одного URL (\texttt{fetch\_url}),
+сохранение документа с проверкой изменений (\texttt{store\_document}),
+контрольные точки (\texttt{store\_checkpoint}/\texttt{restore\_checkpoint})
+и главный цикл (\texttt{start\_crawl}).
 
 Обкачка одного URL: нормализация, проверка robots.txt, запрос с таймаутом,
 проверка Content-Type, вычисление хэша:
 
 \begin{lstlisting}[language=Python]
-def crawl_url(self, url, source_name, respect_robots_txt=True):
-    normalized_url = self.normalize_url(url, source_name)
-    if respect_robots_txt and not self.check_robots_txt(url, source_name):
+def fetch_url(self, url, source_name, honor_robots_txt=True):
+    canonical_url = self.canonize_url(url)
+    if honor_robots_txt and not self.allowed_by_robots(url, source_name):
         return None
     response = self.session.get(url, timeout=...)
     response.raise_for_status()
     content = response.text
     content_type = response.headers.get('Content-Type', '')
-    if 'text/html' not in content_type and 'json' not in content_type:
+    if 'text/html' not in content_type and 'xhtml' not in content_type:
         return None
     return {
-        'url': normalized_url,
+        'url': canonical_url,
         'html_content': content,
-        'content_hash': self.calculate_content_hash(content),
+        'content_hash': self.compute_digest(content),
         'source': source_name,
         'crawl_timestamp': int(time.time()),
         ...
@@ -157,53 +165,54 @@ def crawl_url(self, url, source_name, respect_robots_txt=True):
 изменившихся, история предыдущих версий:
 
 \begin{lstlisting}[language=Python]
-def process_document(self, document):
-    existing = self.collection.find_one({'url': document['url']})
-    if existing:
-        if existing.get('content_hash') == document['content_hash']:
+def store_document(self, doc_item):
+    stored_doc = self.collection.find_one({'url': doc_item['url']})
+    if stored_doc:
+        if stored_doc.get('content_hash') == doc_item['content_hash']:
             # unchanged: only refresh the crawl date
             self.collection.update_one(
-                {'_id': existing['_id']},
-                {'$set': {'crawl_timestamp': document['crawl_timestamp']}})
+                {'_id': stored_doc['_id']},
+                {'$set': {'crawl_timestamp': doc_item['crawl_timestamp']}})
         else:
             # changed: old version goes to history, document updated
-            document['previous_versions'] = existing.get(
+            doc_item['previous_versions'] = stored_doc.get(
                 'previous_versions', []) + [{
-                    'content_hash': existing.get('content_hash'),
-                    'crawl_timestamp': existing.get('crawl_timestamp')}]
+                    'content_hash': stored_doc.get('content_hash'),
+                    'crawl_timestamp': stored_doc.get('crawl_timestamp')}]
             self.collection.update_one(
-                {'_id': existing['_id']}, {'$set': document})
+                {'_id': stored_doc['_id']}, {'$set': doc_item})
     else:
-        self.collection.insert_one(document)
+        self.collection.insert_one(doc_item)
 \end{lstlisting}
 
 Контрольная точка --- последний обработанный URL (коллекция
 \texttt{crawler\_checkpoints}, одна запись на робота):
 
 \begin{lstlisting}[language=Python]
-def save_checkpoint(self, url):
+def store_checkpoint(self, url):
     self.db['crawler_checkpoints'].update_one(
-        {'crawler_id': 'music_crawler'},
-        {'$set': {'last_url': url, 'timestamp': time.time()}},
+        {'crawler_id': 'corpus_crawler'},
+        {'$set': {'resume_url': url, 'timestamp': time.time()}},
         upsert=True)
 \end{lstlisting}
 
-Основной цикл: пропуск ещё свежих документов, обкачка, задержка между
+Главный цикл: пропуск ещё свежих документов, обкачка, задержка между
 запросами:
 
 \begin{lstlisting}[language=Python]
-for i in range(start_index, len(all_urls)):
+for i in range(resume_pos, len(url_queue)):
     if not self.running:          # stop on Ctrl+C
         break
-    url_info = all_urls[i]
-    existing = self.collection.find_one({'url': url_info['url']})
-    if existing and not self.should_recrawl(existing):
+    url_item = url_queue[i]
+    stored_doc = self.collection.find_one(
+        {'url': self.canonize_url(url_item['url'])})
+    if stored_doc and not self.needs_recrawl(stored_doc):
         continue                  # too early to re-crawl
-    document = self.crawl_url(url_info['url'], ...)
-    if document:
-        self.process_document(document)
-        self.save_checkpoint(url_info['url'])
-    time.sleep(self.config['logic']['delay_between_requests'])
+    doc_item = self.fetch_url(url_item['url'], ...)
+    if doc_item:
+        self.store_document(doc_item)
+        self.store_checkpoint(url_item['url'])
+    time.sleep(self.settings['logic']['delay_between_requests'])
 \end{lstlisting}
 
 \pagebreak

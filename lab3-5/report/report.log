@@ -1,4 +1,4 @@
-This is pdfTeX, Version 3.141592653-2.6-1.40.29 (TeX Live 2026) (preloaded format=pdflatex 2026.10.3)  1 NOV 2026 14:45
+This is pdfTeX, Version 3.141592653-2.6-1.40.29 (TeX Live 2026) (preloaded format=pdflatex 2026.12.2)  3 DEC 2026 19:10
 entering extended mode
  restricted \write18 enabled.
  %&-line parsing enabled.
@@ -42,7 +42,7 @@ Package: inputenc 2024/02/08 v1.3d Input encoding file
 (/usr/local/texlive/2026basic/texmf-dist/tex/latex/base/fontenc.sty
 Package: fontenc 2025/07/18 v2.1d Standard LaTeX package
 
-(/usr/local/texlive/2026basic/texmf-dist/tex/latex/cyrillic/t2benc.def
+(/Users/yaarslanov/Library/texmf/tex/latex/cyrillic/t2benc.def
 File: t2benc.def 2023/11/07 v1.0k Cyrillic encoding definition file
 Now handling font encoding T2B ...
 ... processing UTF-8 mapping file for font encoding T2B
@@ -245,7 +245,7 @@ File: t2benc.dfu 2022/06/07 v1.3c UTF-8 support
 LaTeX Font Info:    Trying to load font information for T2B+cmr on input line 1
 16.
 
-(/usr/local/texlive/2026basic/texmf-dist/tex/latex/cyrillic/t2bcmr.fd
+(/Users/yaarslanov/Library/texmf/tex/latex/cyrillic/t2bcmr.fd
 File: t2bcmr.fd 2001/08/11 v1.0a Computer Modern Cyrillic font definitions
 ))
 (/usr/local/texlive/2026basic/texmf-dist/tex/generic/babel/babel.sty
@@ -267,7 +267,7 @@ on input line 2086.
 LaTeX Encoding Info:    Ignoring declaration for text command \SS (encoding ?) 
 on input line 2111.
 \U@D=\dimen149
-\l@unhyphenated=\language33
+\l@unhyphenated=\language23
 
 (/usr/local/texlive/2026basic/texmf-dist/tex/generic/babel/txtbabel.def)
 \bbl@readstream=\read2
@@ -285,16 +285,25 @@ Language: english 2017/06/06 v3.3r English support from the babel system
 Package babel Info: Hyphen rules for 'canadian' set to \l@english
 (babel)             (\language0). Reported on input line 102.
 Package babel Info: Hyphen rules for 'australian' set to \l@ukenglish
-(babel)             (\language10). Reported on input line 105.
+(babel)             (\language7). Reported on input line 105.
 Package babel Info: Hyphen rules for 'newzealand' set to \l@ukenglish
-(babel)             (\language10). Reported on input line 108.
+(babel)             (\language7). Reported on input line 108.
 )
 Package babel Info: Importing font and identification data for russian
 (babel)             from babel-ru.ini. Reported on input line 4330.
-
-(/usr/local/texlive/2026basic/texmf-dist/tex/generic/babel-russian/russianb.ldf
+(/Users/yaarslanov/Library/texmf/tex/generic/babel-russian/russianb.ldf
 File: russianb.ldf 2021/01/10 1.3m Russian support for the Babel system
 Language: russian 2020/09/09 1.3k Russian support for the Babel system
+
+
+Package babel Warning: No hyphenation patterns were preloaded for
+(babel)                the language 'Russian' into the format.
+(babel)                Please, configure your TeX system to add them and
+(babel)                rebuild the format. Now I will use the patterns
+(babel)                preloaded for \language=0 instead on input line 32.
+
+Package babel Info: Hyphen rules for 'russian' set to \l@english
+(babel)             (\language0). Reported on input line 33.
 Package babel Info: Making " an active character on input line 124.
 Package babel Info: Default for \cyrdash is provided on input line 163.
 )) (/usr/local/texlive/2026basic/texmf-dist/tex/latex/amsmath/amsmath.sty
@@ -568,7 +577,7 @@ Package: array 2025/09/25 v2.6n Tabular extension package (FMi)
 \minrowclearance=\skip62
 \rownum=\count314
 )
-(/usr/local/texlive/2026basic/texmf-dist/tex/latex/listings/listings.sty
+(/Users/yaarslanov/Library/texmf/tex/latex/listings/listings.sty
 \lst@mode=\count315
 \lst@gtempboxa=\box62
 \lst@token=\toks28
@@ -582,16 +591,16 @@ Package: array 2025/09/25 v2.6n Tabular extension package (FMi)
 \lst@lineno=\count320
 \lst@maxwidth=\dimen169
 
-(/usr/local/texlive/2026basic/texmf-dist/tex/latex/listings/lstpatch.sty
+(/Users/yaarslanov/Library/texmf/tex/latex/listings/lstpatch.sty
 File: lstpatch.sty 2025/11/14 1.11b (Carsten Heinz)
 )
-(/usr/local/texlive/2026basic/texmf-dist/tex/latex/listings/lstmisc.sty
+(/Users/yaarslanov/Library/texmf/tex/latex/listings/lstmisc.sty
 File: lstmisc.sty 2025/11/14 1.11b (Carsten Heinz)
 \c@lstnumber=\count321
 \lst@skipnumbers=\count322
 \lst@framebox=\box63
 )
-(/usr/local/texlive/2026basic/texmf-dist/tex/latex/listings/listings.cfg
+(/Users/yaarslanov/Library/texmf/tex/latex/listings/listings.cfg
 File: listings.cfg 2025/11/14 1.11b listings configuration
 ))
 Package: listings 2025/11/14 1.11b (Carsten Heinz)
@@ -605,7 +614,7 @@ Package: listings 2025/11/14 1.11b (Carsten Heinz)
 (/usr/local/texlive/2026basic/texmf-dist/tex/latex/base/alltt.sty
 Package: alltt 2024/07/07 v2.0g defines alltt environment
 )
-(/usr/local/texlive/2026basic/texmf-dist/tex/latex/csquotes/csquotes.sty
+(/Users/yaarslanov/Library/texmf/tex/latex/csquotes/csquotes.sty
 Package: csquotes 2026-05-19 v5.2p context-sensitive quotations (JAW)
 \csq@reset=\count323
 \csq@gtype=\count324
@@ -615,13 +624,13 @@ Package: csquotes 2026-05-19 v5.2p context-sensitive quotations (JAW)
 \csq@tshold=\count328
 \csq@ltx@everypar=\toks29
 
-(/usr/local/texlive/2026basic/texmf-dist/tex/latex/csquotes/csquotes.def
+(/Users/yaarslanov/Library/texmf/tex/latex/csquotes/csquotes.def
 File: csquotes.def 2026-05-19 v5.2p csquotes generic definitions (JAW)
 )
 Package csquotes Info: Trying to load configuration file 'csquotes.cfg'...
 Package csquotes Info: ... configuration file loaded successfully.
 
-(/usr/local/texlive/2026basic/texmf-dist/tex/latex/csquotes/csquotes.cfg
+(/Users/yaarslanov/Library/texmf/tex/latex/csquotes/csquotes.cfg
 File: csquotes.cfg 
 ))
 Package csquotes Info: Redefining quotation style 'russian'.
@@ -644,10 +653,10 @@ Package graphics Info: Driver file: pdftex.def on input line 106.
 )
 \Gin@req@height=\dimen170
 \Gin@req@width=\dimen171
-) (/usr/local/texlive/2026basic/texmf-dist/tex/latex/listings/lstlang1.sty
+) (/Users/yaarslanov/Library/texmf/tex/latex/listings/lstlang1.sty
 File: lstlang1.sty 2025/11/14 1.11b listings language file
 )
-(/usr/local/texlive/2026basic/texmf-dist/tex/latex/listings/lstmisc.sty
+(/Users/yaarslanov/Library/texmf/tex/latex/listings/lstmisc.sty
 File: lstmisc.sty 2025/11/14 1.11b (Carsten Heinz)
 ))
 (/usr/local/texlive/2026basic/texmf-dist/tex/latex/l3backend/l3backend-pdftex.d
@@ -731,195 +740,575 @@ LaTeX Font Info:    Trying to load font information for U+msb on input line 30.
 File: umsb.fd 2013/01/14 v3.01 AMS symbols B
 ) [1
 
-{/usr/local/texlive/2026basic/texmf-var/fonts/map/pdftex/updmap/pdftex.map}{/us
-r/local/texlive/2026basic/texmf-dist/fonts/enc/dvips/cm-super/cm-super-t2b.enc}
-])
-(./src/problem.tex)
+{/Users/yaarslanov/Library/texlive/2026basic/texmf-var/fonts/map/pdftex/updmap/
+pdftex.map}{/Users/yaarslanov/Library/texmf/fonts/enc/dvips/cm-super/cm-super-t
+2b.enc}]) (./src/problem.tex
+Overfull \hbox (19.0422pt too wide) in paragraph at lines 3--9
+\T2B/cmr/m/n/12 потом будет использоваться при индексации. Для этого потребуетс
+я выработать правила,
+ []
+
+
+Overfull \hbox (0.60654pt too wide) in paragraph at lines 10--11
+[]\T2B/cmr/m/n/12 В результатах выполнения работы нужно указать следующие стати
+стические данные: 
+ []
+
+)
 pdfTeX warning (ext4): destination with the same identifier (name{page.1}) has 
 been already used, duplicate ignored
 <to be read again> 
                    \relax 
 l.33 \input{src/problem}
-                         [1{/usr/local/texlive/2026basic/texmf-dist/fonts/enc/d
-vips/cm-super/cm-super-ts1.enc}] (./src/src.tex
+                         [1{/Users/yaarslanov/Library/texmf/fonts/enc/dvips/cm-
+super/cm-super-ts1.enc}] (./src/src.tex
 LaTeX Font Info:    Trying to load font information for T2B+cmtt on input line 
 4.
 
-(/usr/local/texlive/2026basic/texmf-dist/tex/latex/cyrillic/t2bcmtt.fd
+(/Users/yaarslanov/Library/texmf/tex/latex/cyrillic/t2bcmtt.fd
 File: t2bcmtt.fd 2001/08/11 v1.0a Computer Modern Cyrillic font definitions
 )
-Overfull \hbox (28.83363pt too wide) in paragraph at lines 4--15
-\T2B/cmr/m/n/12 по обо-им кор-пу-сам из пер-вой ла-бо-ра-тор-ной ра-бо-ты (\T2B
-/cmtt/m/n/12 lyrics_corpus \T2B/cmr/m/n/12 и \T2B/cmtt/m/n/12 musicbrainz_corpu
-s\T2B/cmr/m/n/12 ,
+Overfull \hbox (6.66255pt too wide) in paragraph at lines 4--18
+\T2B/cmtt/m/n/12 PorterStemCore \T2B/cmr/m/n/12 (латиница) и \T2B/cmtt/m/n/12 R
+ussianStemCore \T2B/cmr/m/n/12 (Snow-ball Rus-sian, кириллица). Сборка
  []
 
 
-Overfull \hbox (24.12355pt too wide) in paragraph at lines 43--47
-\T2B/cmr/m/n/12 ро-ван-ных CP1252-кавычек), нераз-рыв-ный про-бел \T2B/cmtt/m/n
-/12 U+00A0\T2B/cmr/m/n/12 , ис-пан-ские \T2B/cmtt/m/n/12 U+00A1\T2B/cmr/m/n/12 
-/\T2B/cmtt/m/n/12 U+00BF\T2B/cmr/m/n/12 ,
- []
-
-[2] [3]
-Underfull \hbox (badness 5050) in paragraph at lines 103--103
-[]|\T2B/cmtt/m/n/12 000ee19e\T2B/cmr/m/n/12 , \T2B/cmtt/m/n/12 f1db\T2B/cmr/m/n
-/12 , \T2B/cmtt/m/n/12 4e22\T2B/cmr/m/n/12 ,
+Overfull \hbox (1.06392pt too wide) in paragraph at lines 4--18
+\T2B/cmr/m/n/12 первой лабораторной работы (файлы \T2B/cmtt/m/n/12 docs.jsonl\T
+2B/cmr/m/n/12 : 15000 вопросов ru.stackoverflow.com
  []
 
 
-Underfull \hbox (badness 10000) in paragraph at lines 104--104
-[]|\T2B/cmr/m/n/12 MBID (UUID) из
+Overfull \hbox (3.26624pt too wide) in paragraph at lines 4--18
+\T2B/cmtt/m/n/12 make unit-test \T2B/cmr/m/n/12 --- юнит-тесты токенизации и ст
+еммера, \T2B/cmtt/m/n/12 make freq \T2B/cmr/m/n/12 --- выгрузку частот
  []
 
 
-Underfull \hbox (badness 10000) in paragraph at lines 104--104
-\T2B/cmr/m/n/12 MusicBrainz раз-ре-зан
+Overfull \hbox (23.32045pt too wide) in paragraph at lines 4--18
+\T2B/cmr/m/n/12 терминов в CSV (для закона Ципфа), \T2B/cmtt/m/n/12 make stem\T
+2B/cmr/m/n/12 /\T2B/cmtt/m/n/12 make stem-demo \T2B/cmr/m/n/12 --- стемминг. Ар
+гументы
  []
 
 
-Underfull \hbox (badness 1383) in paragraph at lines 105--106
-[]|\T2B/cmr/m/n/12 распознавать шаб-лон UUID
+Overfull \hbox (1.9825pt too wide) in paragraph at lines 4--18
+\T2B/cmr/m/n/12 --- пути к файлам \T2B/cmtt/m/n/12 docs.jsonl \T2B/cmr/m/n/12 (
+или каталогам: тогда в них рекурсивно ищутся \T2B/cmtt/m/n/12 .jsonl\T2B/cmr/m/
+n/12 );
  []
 
 
-Underfull \hbox (badness 2012) in paragraph at lines 107--108
-[]|\T2B/cmr/m/n/12 апостроф --- раз-де-ли-
+Overfull \hbox (23.7661pt too wide) in paragraph at lines 20--29
+\T2B/cmr/m/n/12 файл построчно и достајт это поле функцией \T2B/cmtt/m/n/12 ext
+ract_json_string\T2B/cmr/m/n/12 : находится вхождение
  []
 
 
-Underfull \hbox (badness 10000) in paragraph at lines 112--112
-[]|\T2B/cmr/m/n/12 аналогично: де-фис меж-ду
+Overfull \hbox (25.40953pt too wide) in paragraph at lines 37--39
+\T2B/cmr/m/n/12 Схема такая: сначала текст режется по разделителям, потом кажды
+й токен нормализуется
  []
 
 
-Underfull \hbox (badness 10000) in paragraph at lines 113--113
-[]|\T2B/cmtt/m/n/12 the antidote this
+Overfull \hbox (19.12897pt too wide) in paragraph at lines 40--46
+[]\T2B/cmr/bx/n/12 Разделители. \T2B/cmr/m/n/12 Во-первых, все ASCII-пробельные
+ символы (пробел, табуляция, переводы
  []
 
 
-Underfull \hbox (badness 4634) in paragraph at lines 114--115
-\T2B/cmr/m/n/12 бел \T2B/cmtt/m/n/12 U+205F\T2B/cmr/m/n/12 , ко-то-рый
+Overfull \hbox (72.39172pt too wide) in paragraph at lines 40--46
+\T2B/cmr/m/n/12 юникодные разделители: их приходится опознавать по ведущим байт
+ам UTF-8-последовательности
  []
 
 
-Underfull \hbox (badness 2617) in paragraph at lines 114--115
-\T2B/cmr/m/n/12 не был раз-де-ли-те-лем
+Overfull \hbox (11.44551pt too wide) in paragraph at lines 40--46
+\T2B/cmr/m/n/12 (функция \T2B/cmtt/m/n/12 utf8_sep_len\T2B/cmr/m/n/12 ), потому
+ что многобайтовый символ в \T2B/cmtt/m/n/12 char\T2B/cmr/m/n/12 -литерал не вл
+езает: 
+ []
+
+
+Overfull \hbox (33.58736pt too wide) in paragraph at lines 48--53
+[]\T2B/cmr/m/n/12 диапазон \T2B/cmtt/m/n/12 U+0080--U+00BF \T2B/cmr/m/n/12 (бай
+ты \T2B/cmtt/m/n/12 C2 xx\T2B/cmr/m/n/12 ) --- это C1-управляющие (мусор от неп
+равильно
+ []
+
+[2]
+Overfull \hbox (5.52959pt too wide) in paragraph at lines 56--59
+[]\T2B/cmr/m/n/12 диапазон \T2B/cmtt/m/n/12 U+2600--U+27BF \T2B/cmr/m/n/12 (бай
+ты \T2B/cmtt/m/n/12 E2 98--9E xx\T2B/cmr/m/n/12 ) --- значки и музыкальные симв
+олы
+ []
+
+
+Overfull \hbox (8.7052pt too wide) in paragraph at lines 64--66
+[]\T2B/cmr/m/n/12 Всј, что является буквами --- ASCII, кириллица (\T2B/cmtt/m/n
+/12 D0/D1 xx\T2B/cmr/m/n/12 ), акцентированная латиница
+ []
+
+
+Overfull \hbox (1.1816pt too wide) in paragraph at lines 67--73
+\T2B/cmr/m/n/12 в строчный блок \T2B/cmtt/m/n/12 D1 80--8F \T2B/cmr/m/n/12 (мен
+яются оба байта кодировки), \T2B/cmtt/m/n/12 њ \T2B/cmr/m/n/12 (U+0401) превращ
+ается
+ []
+
+
+Overfull \hbox (8.17747pt too wide) in paragraph at lines 74--79
+\T2B/cmr/m/n/12 пробелами, помечаются суффиксом \T2B/cmtt/m/n/12 _PROTECTED\T2B
+/cmr/m/n/12 , который затем вырезается из готового
+ []
+
+
+Overfull \hbox (1.37361pt too wide) in paragraph at lines 80--85
+[]\T2B/cmr/bx/n/12 Очистка токена \T2B/cmr/m/n/12 (\T2B/cmtt/m/n/12 tidy_token\
+T2B/cmr/m/n/12 ) состоит из четырјх шагов: обрезать краевые пробелы;
+ []
+
+
+Overfull \hbox (17.07822pt too wide) in paragraph at lines 80--85
+\T2B/cmr/m/n/12 декодировать HTML-мнемоники; выбросить чисто цифровые токены дл
+иннее 4 символов
+ []
+
+
+Overfull \hbox (8.84404pt too wide) in paragraph at lines 95--100
+\T2B/cmr/bx/n/12 Что получилось хорошо: \T2B/cmr/m/n/12 правила просты и полнос
+тью детерминированы; разбиение
+ []
+
+
+Overfull \hbox (11.21516pt too wide) in paragraph at lines 95--100
+\T2B/cmr/m/n/12 по разделителям не требует никаких словарей и работает для любо
+го языка; приведение
+ []
+
+[3]
+Underfull \hbox (badness 10000) in paragraph at lines 117--118
+[]|\T2B/cmtt/m/n/12 flag\T2B/cmr/m/n/12 , \T2B/cmtt/m/n/12 of\T2B/cmr/m/n/12 , 
+\T2B/cmtt/m/n/12 lithuania\T2B/cmr/m/n/12 ,
  []
 
 
 Underfull \hbox (badness 10000) in paragraph at lines 117--118
-[]|\T2B/cmr/m/n/12 эмодзи из шаб-ло-на
+\T2B/cmtt/m/n/12 svg \T2B/cmr/m/n/12 (из \T2B/cmtt/m/n/12 Flag of
  []
 
 
-Underfull \hbox (badness 10000) in paragraph at lines 117--118
-\T2B/cmr/m/n/12 стра-ниц MusicBrainz
+Underfull \hbox (badness 10000) in paragraph at lines 118--120
+[]|\T2B/cmr/m/n/12 имена файлов из
  []
 
 
-Underfull \hbox (badness 3240) in paragraph at lines 121--121
-[]|\T2B/cmr/m/n/12 вырезать слу-жеб-ные бло-ки
+Underfull \hbox (badness 10000) in paragraph at lines 118--120
+\T2B/cmr/m/n/12 карточек Википедии
+ []
+
+
+Underfull \hbox (badness 6063) in paragraph at lines 118--120
+\T2B/cmr/m/n/12 режутся точками на
+ []
+
+
+Underfull \hbox (badness 10000) in paragraph at lines 118--120
+\T2B/cmr/m/n/12 шумовые токены;
+ []
+
+
+Underfull \hbox (badness 10000) in paragraph at lines 118--120
+\T2B/cmtt/m/n/12 align \T2B/cmr/m/n/12 (80 тыс.
+ []
+
+
+Underfull \hbox (badness 3884) in paragraph at lines 118--120
+\T2B/cmr/m/n/12 вхождений) из вики-
+ []
+
+
+Underfull \hbox (badness 7116) in paragraph at lines 118--120
+\T2B/cmr/m/n/12 таблиц лезет в топ
+ []
+
+
+Underfull \hbox (badness 10000) in paragraph at lines 120--121
+[]|\T2B/cmr/m/n/12 вырезать параметры
+ []
+
+
+Underfull \hbox (badness 2591) in paragraph at lines 120--121
+\T2B/cmr/m/n/12 шаблонов и имена файлов
+ []
+
+
+Underfull \hbox (badness 10000) in paragraph at lines 120--121
+\T2B/cmr/m/n/12 при препроцессинге вики-
+ []
+
+
+Underfull \hbox (badness 10000) in paragraph at lines 124--125
+[]|\T2B/cmr/m/n/12 дефис между буквами
+ []
+
+
+Underfull \hbox (badness 10000) in paragraph at lines 126--128
+[]|\T2B/cmr/m/n/12 точки внутри
+ []
+
+
+Underfull \hbox (badness 10000) in paragraph at lines 126--128
+\T2B/cmr/m/n/12 сокращения режут
+ []
+
+
+Underfull \hbox (badness 10000) in paragraph at lines 126--128
+\T2B/cmr/m/n/12 куски, которые
+ []
+
+
+Underfull \hbox (badness 10000) in paragraph at lines 126--128
+\T2B/cmr/m/n/12 отбрасываются;
+ []
+
+
+Underfull \hbox (badness 10000) in paragraph at lines 126--128
+\T2B/cmr/m/n/12 механизм \T2B/cmtt/m/n/12 _PROTECTED
+ []
+
+
+Underfull \hbox (badness 1584) in paragraph at lines 128--129
+[]|\T2B/cmr/m/n/12 не резать по точке между
+ []
+
+
+Underfull \hbox (badness 10000) in paragraph at lines 128--129
+\T2B/cmr/m/n/12 одиночными буквами
+ []
+
+
+Underfull \hbox (badness 1264) in paragraph at lines 130--130
+[]|\T2B/cmtt/m/n/12 2\T2B/cmr/m/n/12 , \T2B/cmtt/m/n/12 895\T2B/cmr/m/n/12 , \T
+2B/cmtt/m/n/12 058 \T2B/cmr/m/n/12 (из \T2B/cmtt/m/n/12 2 895
+ []
+
+
+Underfull \hbox (badness 10000) in paragraph at lines 130--131
+[]|\T2B/cmr/m/n/12 числа до 4 цифр
+ []
+
+
+Underfull \hbox (badness 10000) in paragraph at lines 130--131
+\T2B/cmr/m/n/12 проходят фильтр и
+ []
+
+
+Underfull \hbox (badness 10000) in paragraph at lines 131--132
+[]|\T2B/cmr/m/n/12 фильтровать все чисто
+ []
+
+
+Underfull \hbox (badness 10000) in paragraph at lines 131--132
+\T2B/cmr/m/n/12 цифровые токены или
+ []
+
+
+Underfull \hbox (badness 10000) in paragraph at lines 133--133
+[]|\T2B/cmr/m/n/12 слова, склеенные
+ []
+
+
+Underfull \hbox (badness 10000) in paragraph at lines 133--133
+\T2B/cmr/m/n/12 тире/кавычками (до
+ []
+
+
+Underfull \hbox (badness 10000) in paragraph at lines 133--135
+\T2B/cmr/m/n/12 были разделителями
+ []
+
+
+Underfull \hbox (badness 10000) in paragraph at lines 133--135
+\T2B/cmr/m/n/12 --- соседние слова
+ []
+
+
+Underfull \hbox (badness 10000) in paragraph at lines 133--135
+\T2B/cmr/m/n/12 слипались в один
+ []
+
+
+Underfull \hbox (badness 10000) in paragraph at lines 135--136
+[]|\T2B/cmr/m/n/12 добавить диапазоны
+ []
+
+
+Underfull \hbox (badness 6876) in paragraph at lines 135--136
+\T2B/cmtt/m/n/12 U+2000--U+205F \T2B/cmr/m/n/12 и \T2B/cmtt/m/n/12 C2 xx \T2B/c
+mr/m/n/12 в
  []
 
 [4]
-Overfull \hbox (22.79955pt too wide) in paragraph at lines 171--173
-[]\T2B/cmr/m/n/12 многопоточность: фай-лы неза-ви-си-мы, об-ра-бот-ка лег-ко де
--лит-ся на по-то-ки (OpenMP)
+Overfull \hbox (40.20097pt too wide) in paragraph at lines 144--158
+[][] 
  []
 
-<zipf.pdf, id=80, 505.89pt x 303.534pt>
+
+Overfull \hbox (38.95818pt too wide) in paragraph at lines 177--180
+[]\T2B/cmr/m/n/12 перед разбиением текст 10 раз сканируется find/replace-проход
+ами защиты аббревиатур
+ []
+
+
+Overfull \hbox (34.45232pt too wide) in paragraph at lines 180--184
+[]\T2B/cmr/m/n/12 перестать копировать строки: сейчас текст посимвольно перепис
+ывается в \T2B/cmtt/m/n/12 plain_text\T2B/cmr/m/n/12 ,
+ []
+
+
+Overfull \hbox (1.43253pt too wide) in paragraph at lines 186--188
+[]\T2B/cmr/m/n/12 многопоточность: документы независимы, поэтому обработка дели
+тся на потоки
+ []
+
+
+Overfull \hbox (8.42052pt too wide) in paragraph at lines 194--200
+\T2B/cmr/m/n/12 Частоты терминов считает сам токенизатор по ходу обработки корп
+уса (\T2B/cmtt/m/n/12 unordered_map
+ []
+
+
+Overfull \hbox (0.26886pt too wide) in paragraph at lines 194--200
+\T2B/cmr/m/n/12 терминов по частотам, поверх --- аппроксимация законом Ципфа $\
+OML/cmm/m/it/12 f \OT1/cmr/m/n/12 = \OML/cmm/m/it/12 c = r[]$ \T2B/cmr/m/n/12 (
+константы
+ []
+
+[5]
+<zipf.pdf, id=84, 505.89pt x 303.534pt>
 File: zipf.pdf Graphic file (type pdf)
 <use zipf.pdf>
-Package pdftex.def Info: zipf.pdf  used on input line 187.
+Package pdftex.def Info: zipf.pdf  used on input line 202.
 (pdftex.def)             Requested size: 400.617pt x 240.3728pt.
-[5]
-Overfull \hbox (19.11218pt too wide) in paragraph at lines 198--209
-\T2B/cmr/m/n/12 терминов огра-ни-че-ны свер-ху струк-ту-рой кор-пу-са: шаб-лон-
-ные тер-ми-ны MusicBrainz
+
+Overfull \hbox (20.45053pt too wide) in paragraph at lines 205--211
+\T2B/cmr/m/n/12 аппроксимации $\OML/cmm/m/it/12 R[] \OMS/cmsy/m/n/12 ^^Y \OT1/c
+mr/m/n/12 0[]97$\T2B/cmr/m/n/12 . Но на прямую фактическая кривая не ложится, и
+ расхождения
  []
 
 
-Overfull \hbox (20.36818pt too wide) in paragraph at lines 198--209
-\T2B/cmr/m/n/12 встре-ча-ют-ся стро-го фик-си-ро-ван-ное чис-ло раз на стра-ни-
-цу (\T2B/cmtt/m/n/12 api \T2B/cmr/m/n/12 --- 3 ра-за, \T2B/cmtt/m/n/12 загружен
-о\T2B/cmr/m/n/12 ,
+Overfull \hbox (4.33737pt too wide) in paragraph at lines 213--220
+[]\T2B/cmr/bx/n/12 ѕГоловаї ниже линии \T2B/cmr/m/n/12 (точки в десятки раз). Ч
+астоты самых частых терминов
+ []
+
+
+Overfull \hbox (4.6956pt too wide) in paragraph at lines 213--220
+\T2B/cmr/m/n/12 упираются в потолок, заданный природой языка: доля служебных сл
+ов в русском
+ []
+
+
+Overfull \hbox (0.77573pt too wide) in paragraph at lines 213--220
+\T2B/cmr/m/n/12 образуют пологую ѕполкуї близких частот, а не степенной рост. А
+ппроксимация
+ []
+
+
+Overfull \hbox (0.12738pt too wide) in paragraph at lines 224--227
+\T2B/cmr/m/n/12 массовая часть распределения, поэтому именно она определяет апп
+роксимацию. 
  []
 
 [6 <./zipf.pdf>]
-Overfull \hbox (6.06023pt too wide) in paragraph at lines 225--232
-\T2B/cmr/m/n/12 мых \T2B/cmr/m/it/12 ме-рой $\OML/cmm/m/it/12 m$ \T2B/cmr/m/n/1
-2 --- чис-лом со-гла-сант-ных по-сле-до-ва-тель-но-стей в ос-но-ве ви-да $\OT1/
-cmr/m/n/12 [\OML/cmm/m/it/12 C\OT1/cmr/m/n/12 ](\OML/cmm/m/it/12 VC\OT1/cmr/m/n
-/12 )[][\OML/cmm/m/it/12 V\OT1/cmr/m/n/12 ]$\T2B/cmr/m/n/12 .
+Overfull \hbox (31.91116pt too wide) in paragraph at lines 227--231
+[]\T2B/cmr/bx/n/12 ѕХвостї упирается в ѕстенуї гапаксов\T2B/cmr/m/n/12 : 50,7% 
+словаря --- термины с минимальной
  []
 
 
-Overfull \hbox (2.89421pt too wide) in paragraph at lines 225--232
-\T2B/cmr/m/n/12 Стем-мер при-ме-ня-ет-ся к то-ке-нам из ла-тин-ских букв; то-ке
--ны с циф-ра-ми и не-латинские
+Overfull \hbox (14.48497pt too wide) in paragraph at lines 227--231
+\T2B/cmr/m/n/12 не может упасть ниже одного вхождения, поэтому внизу справа кри
+вая обрывается
  []
 
 
-Overfull \hbox (6.62476pt too wide) in paragraph at lines 263--269
-[]\T2B/cmtt/m/n/12 university $\OMS/cmsy/m/n/12 !$ \T2B/cmtt/m/n/12 universiti\
-T2B/cmr/m/n/12 , а \T2B/cmtt/m/n/12 universe $\OMS/cmsy/m/n/12 !$ \T2B/cmtt/m/n
-/12 univers\T2B/cmr/m/n/12 : в учеб-ни-ках па-ру \T2B/cmtt/m/n/12 university\T2
-B/cmr/m/n/12 /
+Overfull \hbox (46.196pt too wide) in paragraph at lines 231--235
+[]\T2B/cmr/bx/n/12 Многоязычие\T2B/cmr/m/n/12 . В корпусе смешаны русский текст
+ статей и английские идентификаторы
  []
 
-[7] (/usr/local/texlive/2026basic/texmf-dist/tex/latex/listings/lstlang1.sty
+
+Overfull \hbox (39.68657pt too wide) in paragraph at lines 238--247
+\T2B/cmr/m/n/12 Чтобы привести словоформы к общей основе, реализованы \T2B/cmr/
+bx/n/12 два \T2B/cmr/m/n/12 стеммера с диспетчеризацией
+ []
+
+
+Overfull \hbox (3.3457pt too wide) in paragraph at lines 238--247
+\T2B/cmr/m/n/12 числу согласантных последовательностей в основе вида $\OT1/cmr/
+m/n/12 [\OML/cmm/m/it/12 C\OT1/cmr/m/n/12 ](\OML/cmm/m/it/12 VC\OT1/cmr/m/n/12 
+)[][\OML/cmm/m/it/12 V\OT1/cmr/m/n/12 ]$\T2B/cmr/m/n/12 ), токен из чистой
+ []
+
+
+Overfull \hbox (30.24731pt too wide) in paragraph at lines 248--266
+[]\T2B/cmr/bx/n/12 Snowball Rus-sian \T2B/cmr/m/n/12 (snow-ball-stem.org): слов
+о сначала нормализуется (ј $\OMS/cmsy/m/n/12 !$ \T2B/cmr/m/n/12 е) и декодирует
+ся
+ []
+
+
+Overfull \hbox (19.5819pt too wide) in paragraph at lines 248--266
+\T2B/cmr/m/n/12 до RV не рассматриваются вообще (поэтому \T2B/cmtt/m/n/12 вам \
+T2B/cmr/m/n/12 не режется до \T2B/cmtt/m/n/12 в\T2B/cmr/m/n/12 ). Шаги: (1) дее
+причастие
+ []
+
+
+Overfull \hbox (64.40837pt too wide) in paragraph at lines 248--266
+\T2B/cmr/m/n/12 совершенного вида, иначе рефлексивное \T2B/cmtt/m/n/12 -ся\T2B/
+cmr/m/n/12 /\T2B/cmtt/m/n/12 -сь \T2B/cmr/m/n/12 и затем первое совпавшее из пр
+илагательного (+
+ []
+
+[7]
+Overfull \hbox (40.25658pt too wide) in paragraph at lines 283--285
+[]\T2B/cmr/m/n/12 Обратная сторона медали --- типичные ошибки стемминга (переск
+лемминг и недосклемминг): 
+ []
+
+
+Overfull \hbox (1.84285pt too wide) in paragraph at lines 287--291
+\T2B/cmr/m/n/12 сохраняет гласную перед \T2B/cmtt/m/n/12 -ть\T2B/cmr/m/n/12 , и
+ формы одного слова остаются разными стемами; 
+ []
+
+
+Overfull \hbox (2.37335pt too wide) in paragraph at lines 295--298
+[]\T2B/cmr/m/n/12 нерегулярные формы не обрабатываются в принципе: \T2B/cmtt/m/
+n/12 лучше\T2B/cmr/m/n/12 /\T2B/cmtt/m/n/12 хорошего\T2B/cmr/m/n/12 , \T2B/cmtt
+/m/n/12 fly\T2B/cmr/m/n/12 /\T2B/cmtt/m/n/12 flew
+ []
+
+
+Overfull \hbox (2.24852pt too wide) in paragraph at lines 298--304
+\T2B/cmr/m/n/12 как пример пересклемминга, но реальный алгоритм их не склеивает
+ --- поведение
+ []
+
+[8]
+Overfull \hbox (10.2034pt too wide) in paragraph at lines 313--318
+\T2B/cmr/m/n/12 Программа \T2B/cmtt/m/n/12 text_analyzer.cpp \T2B/cmr/m/n/12 --
+- класс \T2B/cmtt/m/n/12 CorpusTokenizer\T2B/cmr/m/n/12 . Основные блоки: извле
+чение
+ []
+
+
+Overfull \hbox (4.68884pt too wide) in paragraph at lines 313--318
+\T2B/cmr/m/n/12 цикл токенизации, приведение кириллицы к нижнему регистру, очис
+тка и фильтрация
+ []
+
+(/Users/yaarslanov/Library/texmf/tex/latex/listings/lstlang1.sty
 File: lstlang1.sty 2025/11/14 1.11b listings language file
 )
 LaTeX Font Info:    Font shape `T2B/cmtt/bx/n' in size <10> not available
-(Font)              Font shape `T2B/cmtt/m/n' tried instead on input line 288.
+(Font)              Font shape `T2B/cmtt/m/n' tried instead on input line 323.
 
-[8] [9]) [10] (./src/thinks.tex [11]) [12] (./src/literature.tex
-Underfull \hbox (badness 10000) in paragraph at lines 14--15
-[]\T2B/cmr/m/n/12 HTML Standard --- 13.2 Parsing HTML documents //
+Overfull \hbox (32.57997pt too wide) in paragraph at lines 352--354
+[]\T2B/cmr/m/n/12 Юникодные разделители --- по ведущим байтам UTF-8-последовате
+льности (многобайтовые
+ []
+
+[9] [10]
+Overfull \hbox (35.15984pt too wide) in paragraph at lines 448--451
+[]\T2B/cmr/m/n/12 Стеммер Snow-ball Rus-sian: разметка регионов и выбор окончан
+ия. Кандидаты перебираются
+ []
+
+[11]) [12] (./src/thinks.tex
+Overfull \hbox (7.95187pt too wide) in paragraph at lines 2--5
+\T2B/cmr/m/n/12 текстов документов, то есть фундамент, на котором будет строить
+ся индекс следующих
  []
 
 
-Overfull \hbox (1.3247pt too wide) in paragraph at lines 18--19
-[]\T2B/cmr/m/n/12 MusicBrainz API Documentation // [][]https://musicbrainz.org/
-doc/MusicBrainz_API[][] 
+Overfull \hbox (31.12672pt too wide) in paragraph at lines 7--12
+\T2B/cmr/m/n/12 идентификаторы при этом режутся, а сам список разделителей приш
+лось наращивать
  []
 
-) [13] (./report.aux)
+
+Overfull \hbox (6.16411pt too wide) in paragraph at lines 15--23
+\T2B/cmr/m/n/12 символьные литералы, кириллицу нужно переводить в нижний регист
+р побайтам
+ []
+
+
+Overfull \hbox (3.50438pt too wide) in paragraph at lines 15--23
+\T2B/cmr/m/n/12 15% словаря невалидным UTF-8, пока еј не поймал юнит-тест (\T2B
+/cmtt/m/n/12 make unit-test\T2B/cmr/m/n/12 ); 
+ []
+
+[13]
+Overfull \hbox (21.15912pt too wide) in paragraph at lines 53--57
+\T2B/cmr/m/n/12 терминов следует закону Ципфа. Поток токенов готов к построению
+ индекса в следующей
+ []
+
+) [14] (./src/literature.tex
+Underfull \hbox (badness 10000) in paragraph at lines 16--17
+[]\T2B/cmr/m/n/12 Russian stem-ming al-go-rithm // Snow-ball --- project home p
+age.
+ []
+
+
+Underfull \hbox (badness 10000) in paragraph at lines 20--21
+[]\T2B/cmr/m/n/12 HTML Stan-dard --- 13.2 Pars-ing HTML doc-u-ments //
+ []
+
+) [15] (./report.aux)
  ***********
 LaTeX2e <2025-11-01>
 L3 programming layer <2026-01-19>
  ***********
+
+
+LaTeX Warning: Label(s) may have changed. Rerun to get cross-references right.
+
 Package rerunfilecheck Info: File `report.out' has not changed.
-(rerunfilecheck)             Checksum: 0E363A1CC99ADE2D375ADD0692AE9C75;2310.
+(rerunfilecheck)             Checksum: 5CC03C412A8A8212261483503841D6CE;2258.
  ) 
 Here is how much of TeX's memory you used:
- 15485 strings out of 468477
- 234662 string characters out of 5445368
- 1130060 words of memory out of 5000000
- 43840 multiletter control sequences out of 15000+600000
+ 15571 strings out of 469006
+ 235468 string characters out of 5454813
+ 1212115 words of memory out of 5000000
+ 43873 multiletter control sequences out of 15000+600000
  639699 words of font info for 70 fonts, out of 8000000 for 9000
- 735 hyphenation exceptions out of 8191
- 90i,9n,97p,408b,2087s stack positions out of 10000i,1000n,20000p,200000b,200000s
+ 319 hyphenation exceptions out of 8191
+ 90i,9n,97p,371b,2087s stack positions out of 10000i,1000n,20000p,200000b,200000s
 </usr/local/texlive/2026basic/texmf-dist/fonts/type1/public/amsfonts/cm/cmmi1
 2.pfb></usr/local/texlive/2026basic/texmf-dist/fonts/type1/public/amsfonts/cm/c
 mmi8.pfb></usr/local/texlive/2026basic/texmf-dist/fonts/type1/public/amsfonts/c
 m/cmr12.pfb></usr/local/texlive/2026basic/texmf-dist/fonts/type1/public/amsfont
 s/cm/cmr8.pfb></usr/local/texlive/2026basic/texmf-dist/fonts/type1/public/amsfo
-nts/cm/cmsy10.pfb></usr/local/texlive/2026basic/texmf-dist/fonts/type1/public/c
-m-super/sfbx1200.pfb></usr/local/texlive/2026basic/texmf-dist/fonts/type1/publi
-c/cm-super/sfbx1440.pfb></usr/local/texlive/2026basic/texmf-dist/fonts/type1/pu
-blic/cm-super/sfbx1728.pfb></usr/local/texlive/2026basic/texmf-dist/fonts/type1
-/public/cm-super/sfit1000.pfb></usr/local/texlive/2026basic/texmf-dist/fonts/ty
-pe1/public/cm-super/sfrm1000.pfb></usr/local/texlive/2026basic/texmf-dist/fonts
-/type1/public/cm-super/sfrm1200.pfb></usr/local/texlive/2026basic/texmf-dist/fo
-nts/type1/public/cm-super/sfti1200.pfb></usr/local/texlive/2026basic/texmf-dist
-/fonts/type1/public/cm-super/sftt1000.pfb></usr/local/texlive/2026basic/texmf-d
-ist/fonts/type1/public/cm-super/sftt1200.pfb>
-Output written on report.pdf (14 pages, 340927 bytes).
+nts/cm/cmsy10.pfb></Users/yaarslanov/Library/texmf/fonts/type1/public/cm-super/
+sfbx1200.pfb></Users/yaarslanov/Library/texmf/fonts/type1/public/cm-super/sfbx1
+440.pfb></Users/yaarslanov/Library/texmf/fonts/type1/public/cm-super/sfbx1728.p
+fb></Users/yaarslanov/Library/texmf/fonts/type1/public/cm-super/sfit1000.pfb></
+Users/yaarslanov/Library/texmf/fonts/type1/public/cm-super/sfrm1000.pfb></Users
+/yaarslanov/Library/texmf/fonts/type1/public/cm-super/sfrm1200.pfb></Users/yaar
+slanov/Library/texmf/fonts/type1/public/cm-super/sfti1200.pfb></Users/yaarslano
+v/Library/texmf/fonts/type1/public/cm-super/sftt1000.pfb></Users/yaarslanov/Lib
+rary/texmf/fonts/type1/public/cm-super/sftt1200.pfb>
+Output written on report.pdf (16 pages, 363993 bytes).
 PDF statistics:
- 387 PDF objects out of 1000 (max. 8388607)
- 296 compressed objects within 3 object streams
- 132 named destinations out of 1000 (max. 500000)
+ 445 PDF objects out of 1000 (max. 8388607)
+ 349 compressed objects within 4 object streams
+ 173 named destinations out of 1000 (max. 500000)
  102 words of extra memory for PDF output out of 10000 (max. 10000000)
 

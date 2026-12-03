@@ -1,46 +1,73 @@
 \section{Описание реализации}
 
-\subsection{Общее устройство}
-Программа реализована на C++17 без внешних зависимостей. Основные модули:
+\subsection{Как устроена система}
+Программа написана на C++17, внешних зависимостей нет. Код разделён на четыре
+модуля:
+
 \begin{itemize}
-    \item \texttt{document\_parser} --- обход каталога с HTML-файлами, извлечение заголовка и чистого текста (удаление тегов, скриптов, стилей, комментариев);
-    \item \texttt{tokenizer} --- очистка строки от не-алфавитных символов, приведение к нижнему регистру, удаление стоп-слов, разбиение на токены; поддержка кириллицы через проверку байтов UTF-8;
-    \item \texttt{boolean\_index} --- структура \texttt{BooleanIndex} (массив \texttt{IndexEntry}), где каждый \texttt{IndexEntry} хранит термин, массив идентификаторов документов и массив позиционных списков; функции добавления в индекс, поиска терма, операций AND/OR/NOT, фразового поиска, сохранения/загрузки индекса в бинарный файл;
-    \item \texttt{utils} --- вспомогательные функции (строковые операции, копирование строк, подсчёт слов).
+    \item \texttt{html\_docs} --- читает корпус первой работы: файлы
+    \texttt{docs.jsonl} (JSON Lines), из каждой строки достаются заголовок
+    (поле \texttt{title}) и очищенный текст (поле \texttt{text}) функцией
+    \texttt{json\_field}; HTML-парсер (теги, скрипты, стили, комментарии,
+    мнемоники) остаётся страховкой для каталогов с настоящими HTML-файлами;
+    \item \texttt{word\_splitter} --- готовит строку к индексации: выкидывает
+    не-алфавитные символы, переводит в нижний регистр (ASCII и кириллица),
+    режет на токены; кириллица распознаётся побайтовой проверкой UTF-8;
+    \item \texttt{bool\_index} --- ядро поиска: структура \texttt{BooleanIndex}
+    (массив записей \texttt{TermEntry}); в каждой записи --- термин, список
+    идентификаторов документов и позиционные списки вхождений; модуль же
+    реализует добавление в индекс, поиск терма, операции AND/OR/NOT, фразовый
+    поиск и бинарные сохранение/загрузку индекса;
+    \item \texttt{strutil} --- мелкие строковые помощники: копирование строк,
+    разбиение, приведение регистра, фильтрация символов.
 \end{itemize}
 
-CLI предоставляет четыре команды:
+Из командной строки доступны четыре действия:
 \begin{itemize}
-    \item \texttt{build <html\_dir> <index\_file>} --- построить индекс и сохранить его;
-    \item \texttt{search <index\_file> <query>} --- загрузить индекс и выполнить запрос;
-    \item \texttt{demo} --- демонстрационный запуск на трёх встроенных HTML-документах;
-    \item \texttt{stats} --- показать статистику парсинга тестового HTML.
+    \item \texttt{build <corpus.jsonl|html\_dir> <index\_file>} ---
+    проиндексировать корпус и сохранить индекс в файл;
+    \item \texttt{search <index\_file> <query>} --- прочитать индекс с диска
+    и выполнить булев запрос (операторы \texttt{AND}/\texttt{OR}/\texttt{NOT},
+    фразы в кавычках, неявный AND между соседними термами);
+    \item \texttt{demo} --- прогон на трёх встроенных документах в формате
+    корпуса (два вопроса ru.stackoverflow.com и статья Википедии);
+    \item \texttt{stats} --- показать, что загрузчик извлекает из строки
+    \texttt{docs.jsonl} (и из HTML).
 \end{itemize}
 
-Сборка и запуск автоматизированы Makefile'ом: цель \texttt{index} строит индекс
-по корпусу (по умолчанию \texttt{../lab1/lyrics\_corpus/html}, путь можно
-переопределить переменной \texttt{CORPUS\_DIR}), цель \texttt{search}
-выполняет запрос: \texttt{make search QUERY="love AND night"}.
+Всё это обёрнуто в Makefile: \texttt{make index} строит индекс по корпусу
+(по умолчанию \texttt{../lab1/corpus/extracted/stackexchange/docs.jsonl};
+путь переопределяется переменной \texttt{CORPUS\_FILE}), \texttt{make search}
+выполняет запрос, например: \texttt{make search QUERY="python AND django"}.
+
+Поверх CLI сделан небольшой веб-интерфейс (\texttt{make ui}, файл
+\texttt{ui/server.py} --- чистый Python без зависимостей): страница с формой
+поиска и выдача как у поисковика --- заголовок документа, ссылка на исходный
+вопрос, сниппет с подсветкой термов запроса. Сервер не дублирует логику
+поиска: он вызывает тот же \texttt{bool\_search search}, разбирает вывод
+(число найденных документов и идентификаторы), а заголовки и тексты
+подтягивает из \texttt{docs.jsonl} (идентификаторы соответствуют позициям
+документов в корпусе).
 
 \subsection{Структура индекса}
 \begin{lstlisting}[language=C++]
-struct PositionList {
+struct PosList {
     int *positions;      // term positions within a document
     int  count;          // number of positions
     int  capacity;       // array capacity
 };
 
-struct IndexEntry {
+struct TermEntry {
     char *term;              // the term itself
     int  *doc_ids;           // ids of documents containing the term
                              // (sorted in ascending order)
-    PositionList *positions; // one PositionList per document
+    PosList *positions;      // one PosList per document
     int   doc_count;         // number of documents
     int   capacity;          // array capacity
 };
 
 struct BooleanIndex {
-    IndexEntry *entries;  // array of index entries
+    TermEntry *entries;  // array of index entries
     int         count;    // number of unique terms
     int         capacity; // capacity of the entries array
 };
@@ -48,48 +75,125 @@ struct BooleanIndex {
 
 \subsection{Поисковые операции}
 \begin{itemize}
-    \item \textbf{AND} --- пересечение отсортированных массивов идентификаторов документов (функция \texttt{intersect\_sorted\_arrays});
-    \item \textbf{OR} --- объединение (\texttt{union\_sorted\_arrays});
-    \item \textbf{NOT} --- дополнение относительно полного набора документов корпуса (\texttt{boolean\_not});
-    \item \textbf{Фразовый поиск} --- проверка, что последовательные термы фразы находятся в соседних позициях документа (\texttt{phrase\_search}).
+    \item \textbf{AND} --- пересечение отсортированных массивов
+    идентификаторов документов (функция \texttt{intersect\_ids});
+    \item \textbf{OR} --- объединение (\texttt{union\_ids}); пустой операнд
+    (терм отсутствует в индексе) на результат не влияет;
+    \item \textbf{NOT} --- дополнение до полного набора документов корпуса
+    (\texttt{complement\_ids}): из множества $1..N$, где $N$ --- число
+    документов, вычитается список терма;
+    \item \textbf{Фразовый поиск} --- двухфазный (\texttt{phrase\_search}):
+    сначала пересечение списков документов всех термов фразы (кандидаты),
+    затем позиционная проверка --- у первого терма фразы перебираются
+    позиции $p$, и терм с номером $i$ должен стоять в документе на позиции
+    $p+i$; позиции хранятся в индексе, поэтому возвращаться к исходным
+    документам не нужно.
 \end{itemize}
 
-В командной строке запрос разбивается токенизатором, операторы
-\texttt{and}, \texttt{or}, \texttt{not} отбрасываются, после чего выполняется
-последовательное пересечение списков документов всех оставшихся термов.
+\subsection{Язык запросов и разбор}
+Запрос из командной строки разбирает настоящий парсер --- лексер плюс
+рекурсивный спуск. Лексер выделяет три вида лексем: терм, фразовый
+литерал в кавычках (\texttt{"..."}), оператор (\texttt{and}, \texttt{or},
+\texttt{not} --- в любом регистре). Грамматика с обычным приоритетом
+операторов (NOT $>$ AND $>$ OR):
+\begin{lstlisting}
+or_expr  := and_expr ( OR and_expr )*
+and_expr := not_expr ( [AND] not_expr )*   -- omitted AND = AND
+not_expr := NOT not_expr | primary
+primary  := TERM | "PHRASE"
+\end{lstlisting}
+Рекурсивный спуск по этой грамматике вычисляет запрос напрямую над
+списками идентификаторов: терм --- его список из индекса, фраза ---
+\texttt{phrase\_search}, NOT --- \texttt{complement\_ids}, AND/OR ---
+пересечение/объединение с освобождением промежуточных списков (пропущенный
+оператор между соседними термами трактуется как AND). Примеры:
+\texttt{python AND NOT django}, \texttt{письмо OR вложение},
+\texttt{"базу данных"} (фраза), \texttt{python django} (неявный AND).
+Для NOT в заголовок индекса сохраняется число документов корпуса
+$N$ --- иначе дополнение было бы не от чего брать.
 
 \subsection{Сохранение и загрузка индекса}
-Индекс сериализуется в бинарный файл функциями \texttt{save\_index} и
-\texttt{load\_index}: последовательно записываются количество терминов, затем
-для каждого терма --- строка, число документов и пары
-\texttt{<doc\_id, позиции>}. При загрузке индекс не перестраивается, что
-позволяет выполнять повторные запросы без индексации корпуса.
+Сериализация в бинарный файл --- функции \texttt{index\_save} и
+\texttt{index\_load}. Формат простой: заголовок (общее число терминов и
+число документов корпуса $N$ --- оно нужно для NOT), дальше
+для каждого терма --- строка, количество документов и пары
+\texttt{<doc\_id, позиции>}. Индекс с диска поднимается без перестроения,
+поэтому повторные запросы не требуют переиндексации корпуса.
 
 \subsection{Статистика и результаты}
-Для корпуса \texttt{lyrics\_corpus} (15000 HTML-документов) получено:
+Подкорпус Stack Overflow (15000 вопросов, \texttt{docs.jsonl}):
 \begin{itemize}
-    \item уникальных терминов --- $\sim$80~000;
-    \item размер бинарного индекса --- $\sim$36~МБ;
-    \item время построения --- $\sim$35~с.
+    \item уникальных терминов --- 56~005;
+    \item размер бинарного индекса --- 9{,}4 МБ;
+    \item время построения --- $\sim$9{,}6 с.
 \end{itemize}
-Для корпуса \texttt{musicbrainz\_corpus} (также 15000 документов):
-\begin{itemize}
-    \item уникальных терминов --- $\sim$11~000;
-    \item размер индекса --- $\sim$5.5~МБ.
-\end{itemize}
-Примеры запросов (индекс \texttt{lyrics\_corpus}):
+Подкорпус Википедии этим наивным индексом не осилен: статьи в сумме дают
+26 млн вхождений терминов при словаре $\sim$1{,}1 млн, а поиск терма при
+добавлении --- линейный проход по массиву записей; за две минуты работы не
+индексируется и первая тысяча статей из 15000. Это ограничение зафиксировано,
+а не победено: вместо массива с линейным поиском нужна хеш-таблица (см.
+выводы).
+
+Как это выглядит на практике (индекс подкорпуса Stack Overflow):
 \begin{verbatim}
-$ ./boolean_search search build/index.bin "love"
-Found term: 'love'
-Documents containing this term: 6410
-$ ./boolean_search search build/index.bin "love AND night"
-Boolean AND search for all terms:
-Found 1625 documents with all terms
-Document IDs: 6 14 27 40 43 ...
+$ ./bool_search search build/index.bin "postgres"
+Index loaded. Total terms: 56005, documents: 15000
+Found 11 documents
+Document IDs: 2 3608 5284 5683 7849 9711 10126 10315 11366 14561 ...
+$ ./bool_search search build/index.bin "python AND django"
+Index loaded. Total terms: 56005, documents: 15000
+Found 11 documents
+Document IDs: 115 2132 2224 2295 6550 6641 7133 7310 8053 11324 ...
+$ ./bool_search search build/index.bin "python OR django"
+Index loaded. Total terms: 56005, documents: 15000
+Found 278 documents
+Document IDs: 63 115 118 184 217 252 341 348 380 425 ...
+$ ./bool_search search build/index.bin "python AND NOT django"
+Index loaded. Total terms: 56005, documents: 15000
+Found 193 documents
+Document IDs: 118 184 217 252 341 348 425 433 480 531 ...
+$ ./bool_search search build/index.bin "письмо AND вложением"
+Index loaded. Total terms: 56005, documents: 15000
+Found 2 documents
+Document IDs: 1 12399
+\end{verbatim}
+
+Фразовый поиск с позиционной проверкой (перевёрнутая фраза не находится ---
+порядок слов проверяется по позициям, а не только совместное присутствие):
+\begin{verbatim}
+$ ./bool_search search build/index.bin '"базу данных"'
+Index loaded. Total terms: 56005, documents: 15000
+Found 88 documents
+Document IDs: 2 500 698 1505 1663 1735 1753 1942 2183 2233 ...
+$ ./bool_search search build/index.bin '"данных базу"'
+Index loaded. Total terms: 56005, documents: 15000
+No documents found
+$ ./bool_search search build/index.bin '"письмо с вложением"'
+Index loaded. Total terms: 56005, documents: 15000
+Found 1 documents
+Document IDs: 1
 \end{verbatim}
 
 \subsection{Особенности реализации}
 \begin{itemize}
-    \item корректная работа с кириллическими символами --- проверка байтов UTF-8 (0xD0/0xD1 + диапазоны вторых байтов) в функции \texttt{is\_alpha};
-    \item многотерминный \textbf{AND} реализован через последовательные пересечения отсортированных списков.
+    \item кириллица обрабатывается корректно благодаря побайтовым проверкам
+    UTF-8: вторые байты (0x80--0xBF) считаются буквами только после ведущего
+    байта кириллицы (0xD0/0xD1) в \texttt{filter\_chars} --- иначе в токены
+    просачиваются вторые байты кавычек «» и тире, и \enquote{слово»} стало бы
+    отдельным термом;
+    \item приведение к нижнему регистру --- тоже побайтовое: \texttt{D0
+    90--AF} (А--Я) сдвигаются на \texttt{+0x20}, \texttt{Ё} (D0 81)
+    превращается в \texttt{ё} (D1 91); без этого на русском корпусе
+    \texttt{Как} и \texttt{как} были бы разными термами;
+    \item запрос и документы обрабатывает один и тот же токенизатор
+    (\texttt{split\_words}) --- нормализация регистра и фильтрация символов
+    не могут \enquote{разъехаться} между индексацией и поиском;
+    \item фразовый поиск без позиционной проверки давал бы ложные
+    срабатывания: пересечение списков документов говорит только о совместном
+    присутствии термов, поэтому проверка соседних позиций по
+    \texttt{PosList} обязательна (перевёрнутая фраза \texttt{"данных базу"}
+    не находится);
+    \item узкое место построения индекса --- линейный поиск терма в массиве
+    записей при каждом добавлении: на подкорпусе Stack Overflow это ещё
+    терпимо (9{,}6 с), на Википедии --- уже нет.
 \end{itemize}
